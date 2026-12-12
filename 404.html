@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Together: shared widgets for two</title>
+<meta name="description" content="Draw on each other's home screen, send a heart, see how they are. For couples, also long distance.">
+<meta property="og:title" content="Together: shared widgets for two">
+<meta property="og:description" content="Draw on each other's home screen, send a heart, see how they are.">
+<meta property="og:image" content="https://togetherldr.app/og.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+  // An old-style link with the invite in the fragment: the invite page has it.
+  if (/^#[A-Za-z0-9 ]{6,9}$/.test(location.hash)) location.replace('/j/' + location.hash);
+  else { try { if (localStorage.getItem('together_live')) location.replace('/j/'); } catch (e) {} }
+</script>
+<style>
+  :root { --bg:#f6f1ea; --fg:#1b1b1f; --muted:#6b6b75; --ink:#1c1719; --on-ink:#f6f1ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121014; --fg:#ececf1; --muted:#9a9aa6; --ink:#f4ecef; --on-ink:#1c1719; } }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:420px; padding:32px 20px; text-align:center; }
+  img { width:96px; height:96px; }
+  h1 { font-size:30px; margin:14px 0 8px; }
+  p { color:var(--muted); margin:0 0 22px; }
+  a.btn { display:block; padding:16px; border-radius:999px; background:var(--ink); color:var(--on-ink); text-decoration:none; font-weight:600; }
+  small { display:block; margin-top:22px; color:var(--muted); }
+  small a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/icon.svg" alt="">
+  <h1>Together</h1>
+  <p>Draw on each other's home screen, send a heart, see how they are. Made for couples, also the long distance ones.</p>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=com.martinantas.together">Get it on Google Play</a>
+  <small>Android · <a href="https://martinantas511.github.io/minima-privacy/">Privacy</a></small>
+</main>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f1ea">
+<title>Together</title>
+<meta property="og:title" content="I drew you something ❤">
+<meta property="og:description" content="Open it to see it, and draw back. It shows up on my home screen.">
+<meta property="og:image" content="https://togetherldr.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Together">
+<style>
+  :root { --bg:#f6f1ea; --fg:#1b1b1f; --muted:#6b6b75; --card:#fff; --line:#e6e0d8; --ink:#1c1719; --on-ink:#f6f1ea; --accent:#e4575f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121014; --fg:#ececf1; --muted:#9a9aa6; --card:#1d1a20; --line:#2c2830; --ink:#f4ecef; --on-ink:#1c1719; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px 40px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 8px 0 6px; letter-spacing: -.01em; }
+  p { margin: 0 0 14px; color: var(--muted); }
+  .paper { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: #f4efe6;
+           box-shadow: 0 1px 0 var(--line), 0 18px 40px rgba(0,0,0,.10); touch-action: none; margin: 14px 0 12px; }
+  .paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 13px; color: #8a8173; pointer-events: none; transition: opacity .3s; }
+  .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ink { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; padding: 0; cursor: pointer; }
+  .ink.on { border-color: var(--fg); }
+  .tool { height: 36px; min-width: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 15px; cursor: pointer; }
+  .grow { flex: 1; }
+  .btn { display: block; width: 100%; padding: 16px; border-radius: 999px; border: 0; background: var(--ink); color: var(--on-ink); text-align: center;
+         text-decoration: none; font: 600 16px system-ui, sans-serif; margin: 0 0 10px; cursor: pointer; }
+  .btn.alt { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .45; }
+  .note { font-size: 13px; text-align: center; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin: 16px 0; }
+  .card h2 { font-size: 19px; margin: 0 0 6px; }
+  input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 16px system-ui, sans-serif; margin: 6px 0 12px; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--on-ink);
+           padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  .hidden { display: none !important; }
+  .heartfly { position: fixed; font-size: 64px; pointer-events: none; animation: fly 1.2s ease-out forwards; }
+  @keyframes fly { from { transform: translate(-50%, 0) scale(.6); opacity: 1; } to { transform: translate(-50%, -160px) scale(1.4); opacity: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="loading"><h1>…</h1></div>
+
+  <section id="bad" class="hidden">
+    <h1 data-t="bad_title"></h1>
+    <p data-t="bad_sub"></p>
+    <a class="btn alt" id="bad_play" data-t="play" href="#"></a>
+  </section>
+
+  <section id="paperbox" class="hidden">
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+    <div class="paper" id="paper"><canvas id="cv"></canvas><div class="hint" id="hint" data-t="hint"></div></div>
+    <div class="tools" id="tools">
+      <span id="inks"></span>
+      <span class="grow"></span>
+      <button class="tool" id="heart" aria-label="heart">❤</button>
+      <button class="tool" id="undo" data-t="undo"></button>
+    </div>
+    <button class="btn" id="send" data-t="send" disabled></button>
+
+    <div id="next" class="hidden">
+      <div class="card" id="next_android">
+        <h2 data-t="next_title"></h2>
+        <p data-t="next_sub"></p>
+        <a class="btn" id="play" data-t="play" href="#"></a>
+        <p class="note" data-t="play_note"></p>
+      </div>
+      <div class="card" id="next_web">
+        <h2 data-t="web_title"></h2>
+        <p id="web_sub"></p>
+        <input id="name" maxlength="40" autocomplete="given-name">
+        <button class="btn alt" id="keep" data-t="keep"></button>
+      </div>
+    </div>
+    <a class="note" id="have" href="#" style="display:block;color:var(--muted)" data-t="have"></a>
+    <p class="note hidden" id="a2hs" data-t="a2hs"></p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  'use strict';
+  var SUPA = 'https://gfzctprivgjypwrrqxyv.supabase.co';
+  var KEY = 'sb_publishable_ZU7ew5VuR9vBAXkOEKlyAg_pzxwRyiC';
+  var PKG = 'com.martinantas.together';
+  var INKS = [0xFF2B2B2E, 0xFFE5484D, 0xFFF06FA8, 0xFFE6935C, 0xFFF2C14E, 0xFF22A55E, 0xFF3B82F6, 0xFF8B5CF6].map(function (c) { return c | 0; });
+  var PEN_W = 0.012;
+
+  // ---------- words ----------
+  var T = {
+    en: {
+      title_n: '{n} drew you something', title: 'Someone drew you something',
+      title_empty_n: '{n} invited you to Together', title_empty: 'You\'re invited to Together',
+      sub: 'This is your shared paper. Draw back and it appears on their home screen.',
+      hint: 'draw here', send: 'Send', undo: 'Undo',
+      sent_n: 'Sent. {n} sees it on their phone now.', sent: 'Sent. They see it on their phone now.',
+      next_title: 'Put this paper on your home screen too',
+      next_sub: 'With the free Together app, whatever they draw shows up right on your home screen.',
+      play: 'Get Together on Google Play', play_note: 'The code fills in by itself, you\'re connected right away.',
+      web_title: 'No Android phone?', web_sub_n: 'Together is Android only for now, but you can keep drawing with {n} right here.',
+      web_sub: 'Together is Android only for now, but you can keep drawing right here.',
+      name_ph: 'Your name (they\'ll see it)', keep: 'Keep drawing here',
+      have: 'Already have Together? Open it',
+      bad_title: 'This invite has expired or was already used', bad_sub: 'Ask them to send you a new one from the app.',
+      live_title_n: 'Our paper with {n}', live_title: 'Our paper', live_sub: 'Draw and it appears on their home screen. Tap ❤ to send a heart.',
+      heart_sent: 'Heart sent', offline: 'No connection, try again', rate: 'Too many tries, wait a bit', gone: 'This paper isn\'t shared with you any more.',
+      a2hs: 'Tip: Share ▸ Add to Home Screen, and it opens like an app.'
+    },
+    sk: {
+      title_n: 'Kresba pre teba od {n}', title: 'Kresba pre teba',
+      title_empty_n: '{n} ťa pozýva do Together', title_empty: 'Pozvánka do Together',
+      sub: 'Toto je váš spoločný papier. Nakresli niečo späť a uvidí to na svojej ploche.',
+      hint: 'kresli sem', send: 'Poslať', undo: 'Späť',
+      sent_n: 'Poslané. {n} to už vidí na telefóne.', sent: 'Poslané. Už to vidí na telefóne.',
+      next_title: 'Daj si tento papier aj na svoju plochu',
+      next_sub: 'S appkou Together (zadarmo) uvidíš každú novú kresbu priamo na ploche.',
+      play: 'Stiahnuť Together z Google Play', play_note: 'Kód sa vyplní sám, budete spojení hneď.',
+      web_title: 'Nemáš Android?', web_sub_n: 'Together je zatiaľ len pre Android, ale s {n} môžeš kresliť aj tu.',
+      web_sub: 'Together je zatiaľ len pre Android, ale kresliť môžeš aj tu.',
+      name_ph: 'Tvoje meno (uvidí ho)', keep: 'Kresliť ďalej tu',
+      have: 'Už máš Together? Otvor ho',
+      bad_title: 'Pozvánka už vypršala alebo bola použitá', bad_sub: 'Popros o novú, pošle ti ju z appky.',
+      live_title_n: 'Náš papier s {n}', live_title: 'Náš papier', live_sub: 'Kresli a uvidí to na svojej ploche. Ťukni na ❤ a pošleš srdce.',
+      heart_sent: 'Srdce poslané', offline: 'Bez pripojenia, skús znova', rate: 'Priveľa pokusov, chvíľu počkaj', gone: 'Tento papier už s tebou nie je zdieľaný.',
+      a2hs: 'Tip: Zdieľať ▸ Pridať na plochu a otvorí sa ako appka.'
+    },
+    cs: {
+      title_n: 'Kresba pro tebe od {n}', title: 'Kresba pro tebe',
+      title_empty_n: '{n} tě zve do Together', title_empty: 'Pozvánka do Together',
+      sub: 'Tohle je váš společný papír. Nakresli něco zpátky a uvidí to na své ploše.',
+      hint: 'kresli sem', send: 'Poslat', undo: 'Zpět',
+      sent_n: 'Posláno. {n} to už vidí na telefonu.', sent: 'Posláno. Už to vidí na telefonu.',
+      next_title: 'Dej si tenhle papír i na svou plochu',
+      next_sub: 'S aplikací Together (zdarma) uvidíš každou novou kresbu přímo na ploše.',
+      play: 'Stáhnout Together z Google Play', play_note: 'Kód se vyplní sám, budete spojeni hned.',
+      web_title: 'Nemáš Android?', web_sub_n: 'Together je zatím jen pro Android, ale s {n} můžeš kreslit i tady.',
+      web_sub: 'Together je zatím jen pro Android, ale kreslit můžeš i tady.',
+      name_ph: 'Tvoje jméno (uvidí ho)', keep: 'Kreslit dál tady',
+      have: 'Už máš Together? Otevři ho',
+      bad_title: 'Pozvánka vypršela nebo byla použita', bad_sub: 'Popros o novou, pošle ti ji z aplikace.',
+      live_title_n: 'Náš papír s {n}', live_title: 'Náš papír', live_sub: 'Kresli a uvidí to na své ploše. Klepni na ❤ a pošleš srdce.',
+      heart_sent: 'Srdce posláno', offline: 'Bez připojení, zkus znovu', rate: 'Příliš mnoho pokusů, chvíli počkej', gone: 'Tenhle papír už s tebou není sdílený.',
+      a2hs: 'Tip: Sdílet ▸ Přidat na plochu a otevře se jako aplikace.'
+    },
+    de: {
+      title_n: '{n} hat dir etwas gemalt', title: 'Jemand hat dir etwas gemalt',
+      title_empty_n: '{n} lädt dich zu Together ein', title_empty: 'Einladung zu Together',
+      sub: 'Das ist euer gemeinsames Blatt. Mal etwas zurück, es erscheint auf dem Startbildschirm.',
+      hint: 'hier malen', send: 'Senden', undo: 'Zurück',
+      sent_n: 'Gesendet. {n} sieht es jetzt auf dem Handy.', sent: 'Gesendet. Es ist jetzt auf dem Handy.',
+      next_title: 'Hol dir das Blatt auch auf deinen Startbildschirm',
+      next_sub: 'Mit der kostenlosen App Together erscheint alles, was gemalt wird, direkt auf deinem Startbildschirm.',
+      play: 'Together bei Google Play holen', play_note: 'Der Code wird automatisch ausgefüllt, ihr seid sofort verbunden.',
+      web_title: 'Kein Android?', web_sub_n: 'Together gibt es vorerst nur für Android, aber du kannst hier mit {n} weitermalen.',
+      web_sub: 'Together gibt es vorerst nur für Android, aber du kannst hier weitermalen.',
+      name_ph: 'Dein Name (wird angezeigt)', keep: 'Hier weitermalen',
+      have: 'Together schon installiert? Öffnen',
+      bad_title: 'Diese Einladung ist abgelaufen oder wurde schon benutzt', bad_sub: 'Bitte um eine neue aus der App.',
+      live_title_n: 'Unser Blatt mit {n}', live_title: 'Unser Blatt', live_sub: 'Mal etwas, es erscheint auf dem Startbildschirm. Tippe ❤ für ein Herz.',
+      heart_sent: 'Herz gesendet', offline: 'Keine Verbindung, versuch es nochmal', rate: 'Zu viele Versuche, warte kurz', gone: 'Dieses Blatt wird nicht mehr mit dir geteilt.',
+      a2hs: 'Tipp: Teilen ▸ Zum Home-Bildschirm, dann öffnet es sich wie eine App.'
+    },
+    es: {
+      title_n: '{n} te ha dibujado algo', title: 'Alguien te ha dibujado algo',
+      title_empty_n: '{n} te invita a Together', title_empty: 'Te invitan a Together',
+      sub: 'Este es vuestro papel compartido. Dibuja algo y aparecerá en su pantalla de inicio.',
+      hint: 'dibuja aquí', send: 'Enviar', undo: 'Deshacer',
+      sent_n: 'Enviado. {n} ya lo ve en su móvil.', sent: 'Enviado. Ya lo ve en su móvil.',
+      next_title: 'Pon este papel también en tu pantalla de inicio',
+      next_sub: 'Con la app gratuita Together, lo que dibuje aparece directamente en tu pantalla de inicio.',
+      play: 'Descargar Together en Google Play', play_note: 'El código se rellena solo, os conectáis al momento.',
+      web_title: '¿No tienes Android?', web_sub_n: 'Together es solo para Android por ahora, pero puedes seguir dibujando con {n} aquí.',
+      web_sub: 'Together es solo para Android por ahora, pero puedes seguir dibujando aquí.',
+      name_ph: 'Tu nombre (lo verá)', keep: 'Seguir dibujando aquí',
+      have: '¿Ya tienes Together? Ábrelo',
+      bad_title: 'Esta invitación ha caducado o ya se usó', bad_sub: 'Pide una nueva desde la app.',
+      live_title_n: 'Nuestro papel con {n}', live_title: 'Nuestro papel', live_sub: 'Dibuja y aparecerá en su pantalla de inicio. Toca ❤ para enviar un corazón.',
+      heart_sent: 'Corazón enviado', offline: 'Sin conexión, inténtalo de nuevo', rate: 'Demasiados intentos, espera un poco', gone: 'Este papel ya no se comparte contigo.',
+      a2hs: 'Consejo: Compartir ▸ Añadir a pantalla de inicio, y se abre como una app.'
+    }
+  };
+  var lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  var W = T[lang] || T.en;
+  if (T[lang]) document.documentElement.lang = lang;
+  function t(key, name) {
+    var s = (name && W[key + '_n']) ? W[key + '_n'].replace('{n}', name) : (W[key] || T.en[key] || '');
+    return s;
+  }
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+  document.getElementById('name').placeholder = t('name_ph');
+
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id, on) { $(id).classList.toggle('hidden', !on); }
+  var toastTimer;
+  function toast(text) {
+    var el = $('toast'); el.textContent = text; el.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
+  var ua = navigator.userAgent;
+  var platform = /android/i.test(ua) ? 'android'
+    : (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'ios' : 'other';
+
+  // ---------- network ----------
+  function fn(body) {
+    body.platform = platform;
+    return fetch(SUPA + '/functions/v1/web-invite', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': KEY }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { if (r.status === 429) j.reason = 'rate'; return j; }); });
+  }
+  function rpc(name, args, secret) {
+    var headers = { 'Content-Type': 'application/json', 'apikey': KEY };
+    if (secret) headers['x-device-secret'] = secret;
+    return fetch(SUPA + '/rest/v1/rpc/' + name, { method: 'POST', headers: headers, body: JSON.stringify(args) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (s) { return s ? JSON.parse(s) : null; });
+  }
+  function hex(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+
+  // ---------- drawing (the same look as the app's PaperRender) ----------
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+  var theirs = [], mine = [], current = null, ink = INKS[1];
+  function css(c) {
+    var u = c >>> 0;
+    return 'rgba(' + ((u >> 16) & 255) + ',' + ((u >> 8) & 255) + ',' + (u & 255) + ',' + (((u >>> 24) & 255) / 255) + ')';
+  }
+  function resize() {
+    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    cv.width = layer.width = Math.round(r.width * d);
+    cv.height = layer.height = Math.round(r.height * d);
+    draw();
+  }
+  function area() {
+    // The largest 4:3 rectangle, centred (PAPER_ASPECT = 0.75).
+    var w = Math.min(cv.width, cv.height / 0.75), h = w * 0.75;
+    return { x: (cv.width - w) / 2, y: (cv.height - h) / 2, w: w, h: h };
+  }
+  function strokePath(g, s, a) {
+    var p = s.p, X = function (i) { return a.x + p[i] * a.w; }, Y = function (i) { return a.y + p[i + 1] * a.h; };
+    var base = Math.max(1, s.w * a.w), tool = s.t || 'pen';
+    g.save();
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = g.fillStyle = css(s.c);
+    if (tool === 'marker') g.lineWidth = base * 2.2;
+    else if (tool === 'highlighter') { g.lineWidth = base * 4; g.globalAlpha = 90 / 255; g.lineCap = 'square'; }
+    else if (tool === 'eraser') { g.lineWidth = base * 4; g.globalCompositeOperation = 'destination-out'; g.strokeStyle = g.fillStyle = '#000'; }
+    else g.lineWidth = base;
+    if (p.length < 4) { g.beginPath(); g.arc(X(0), Y(0), g.lineWidth / 2, 0, Math.PI * 2); g.fill(); g.restore(); return; }
+    g.beginPath(); g.moveTo(X(0), Y(0));
+    var i = 2;
+    while (i < p.length - 2) { g.quadraticCurveTo(X(i), Y(i), (X(i) + X(i + 2)) / 2, (Y(i) + Y(i + 2)) / 2); i += 2; }
+    g.lineTo(X(p.length - 2), Y(p.length - 2));
+    g.stroke(); g.restore();
+  }
+  function sticker(g, kind, cx, cy, size, color) {
+    var r = size / 2; g.save(); g.fillStyle = g.strokeStyle = css(color); g.lineCap = 'round'; g.lineJoin = 'round';
+    function ring(wf) { g.lineWidth = r * wf; }
+    g.beginPath();
+    if (kind === 'heart') {
+      g.moveTo(cx, cy + r * .85);
+      g.bezierCurveTo(cx - r * 1.25, cy, cx - r * .75, cy - r * 1.05, cx, cy - r * .45);
+      g.bezierCurveTo(cx + r * .75, cy - r * 1.05, cx + r * 1.25, cy, cx, cy + r * .85); g.fill();
+    } else if (kind === 'star' || kind === 'sparkle') {
+      var n = kind === 'star' ? 5 : 4, inner = kind === 'star' ? .45 : .28;
+      for (var k = 0; k < n * 2; k++) { var rad = k % 2 ? r * inner : r, ang = Math.PI * k / n - Math.PI / 2;
+        var px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad; if (k) g.lineTo(px, py); else g.moveTo(px, py); }
+      g.closePath(); g.fill();
+    } else if (kind === 'smile') {
+      ring(.14); g.arc(cx, cy, r * .88, 0, 7); g.stroke();
+      g.beginPath(); g.arc(cx - r * .32, cy - r * .22, r * .1, 0, 7); g.arc(cx + r * .32, cy - r * .22, r * .1, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(cx, cy + r * .125, r * .45, r * .375, 0, 20 * Math.PI / 180, 160 * Math.PI / 180); g.stroke();
+    } else if (kind === 'sun') {
+      g.arc(cx, cy, r * .42, 0, 7); g.fill(); ring(.12);
+      for (var s = 0; s < 8; s++) { var a2 = Math.PI * s / 4; g.beginPath();
+        g.moveTo(cx + Math.cos(a2) * r * .62, cy + Math.sin(a2) * r * .62); g.lineTo(cx + Math.cos(a2) * r * .92, cy + Math.sin(a2) * r * .92); g.stroke(); }
+    } else if (kind === 'flower') {
+      for (var f = 0; f < 5; f++) { var a3 = Math.PI * 2 * f / 5 - Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(a3) * r * .5, cy + Math.sin(a3) * r * .5, r * .38, 0, 7); g.fill(); }
+      g.fillStyle = '#f4efe6'; g.beginPath(); g.arc(cx, cy, r * .24, 0, 7); g.fill();
+    } else if (kind === 'moon') {
+      g.arc(cx, cy, r * .8, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out';
+      g.beginPath(); g.arc(cx + r * .42, cy - r * .3, r * .72, 0, 7); g.fill();
+    } else if (kind === 'tree') {
+      for (var tk = 0; tk < 3; tk++) { var top = cy - r * .95 + tk * r * .42, half = r * (.38 + tk * .2);
+        g.beginPath(); g.moveTo(cx, top); g.lineTo(cx + half, top + r * .62); g.lineTo(cx - half, top + r * .62); g.closePath(); g.fill(); }
+      g.fillRect(cx - r * .12, cy + r * .66, r * .24, r * .29);
+    } else if (kind === 'snowflake') {
+      ring(.13);
+      for (var sk = 0; sk < 6; sk++) { var a4 = Math.PI * sk / 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a4) * r * .9, cy + Math.sin(a4) * r * .9);
+        var mx = cx + Math.cos(a4) * r * .55, my = cy + Math.sin(a4) * r * .55;
+        [-1, 1].forEach(function (side) { var b = a4 + side * Math.PI / 4; g.moveTo(mx, my); g.lineTo(mx + Math.cos(b) * r * .3, my + Math.sin(b) * r * .3); });
+        g.stroke(); }
+    } else if (kind === 'gift') {
+      g.fillRect(cx - r * .75, cy - r * .35, r * 1.5, r * 1.2); g.fillRect(cx - r * .85, cy - r * .62, r * 1.7, r * .32);
+      g.fillStyle = '#f4efe6'; g.fillRect(cx - r * .1, cy - r * .62, r * .2, r * 1.47);
+      ring(.12); g.beginPath(); g.ellipse(cx - r * .26, cy - r * .785, r * .24, r * .165, 0, 0, 7); g.stroke();
+      g.beginPath(); g.ellipse(cx + r * .26, cy - r * .785, r * .24, r * .165, 0, 0, 7); g.stroke();
+    } else if (kind === 'bauble') {
+      g.arc(cx, cy + r * .15, r * .72, 0, 7); g.fill(); g.fillRect(cx - r * .2, cy - r * .75, r * .4, r * .25);
+      g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(cx - r * .25, cy - r * .1, r * .16, 0, 7); g.fill();
+      ring(.08); g.beginPath(); g.arc(cx, cy - r * .88, r * .13, 0, 7); g.stroke();
+    } else if (kind.indexOf('p:') !== 0) {   // check (photo stickers are left out on the web)
+      ring(.22); g.moveTo(cx - r * .65, cy); g.lineTo(cx - r * .15, cy + r * .5); g.lineTo(cx + r * .7, cy - r * .55); g.stroke();
+    }
+    g.restore();
+  }
+  function drawOne(g, s, a) {
+    if (!s || !s.p || s.p.length < 2) return;
+    if (s.t && s.t.indexOf('s:') === 0) { sticker(g, s.t.slice(2), a.x + s.p[0] * a.w, a.y + s.p[1] * a.h, s.w * a.w, s.c); return; }
+    strokePath(g, s, a);
+  }
+  function draw() {
+    var a = area(), d = window.devicePixelRatio || 1;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = 'rgba(216,208,194,.8)';
+    var step = a.w / 34;
+    for (var y = step / 2; y < cv.height; y += step) for (var x = step / 2; x < cv.width; x += step) { ctx.beginPath(); ctx.arc(x, y, 1.1 * d, 0, 7); ctx.fill(); }
+    lctx.clearRect(0, 0, layer.width, layer.height);
+    theirs.concat(mine, current ? [current] : []).forEach(function (s) { drawOne(lctx, s, a); });
+    ctx.drawImage(layer, 0, 0);
+  }
+  var pending = false;
+  function redraw() { if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; draw(); }); } }
+
+  var onStroke = null;   // live mode: each finished stroke goes out at once
+  function pointAt(e) {
+    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, a = area();
+    return [Math.min(1, Math.max(0, ((e.clientX - r.left) * d - a.x) / a.w)), Math.min(1, Math.max(0, ((e.clientY - r.top) * d - a.y) / a.h))];
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    if (!drawing) return;
+    cv.setPointerCapture(e.pointerId);
+    var p = pointAt(e); current = { c: ink, w: PEN_W, p: [p[0], p[1]] };
+    $('hint').style.opacity = 0; redraw();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!current) return;
+    var p = pointAt(e), q = current.p, lx = q[q.length - 2], ly = q[q.length - 1];
+    if (Math.hypot(p[0] - lx, p[1] - ly) > 0.004) { q.push(Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000); redraw(); }
+  });
+  function end() {
+    if (!current) return;
+    var s = current; current = null; mine.push(s); changed(); redraw();
+    if (onStroke) onStroke(s);
+  }
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  var drawing = false;
+  function changed() { $('send').disabled = mine.length === 0; }
+  function buildInks() {
+    var box = $('inks');
+    INKS.forEach(function (c) {
+      var b = document.createElement('button'); b.className = 'ink' + (c === ink ? ' on' : ''); b.style.background = css(c);
+      b.setAttribute('aria-label', 'colour');
+      b.onclick = function () { ink = c; box.querySelectorAll('.ink').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); };
+      box.appendChild(b);
+    });
+  }
+  function flyHeart(el) {
+    var r = el.getBoundingClientRect(), h = document.createElement('div');
+    h.className = 'heartfly'; h.textContent = '❤'; h.style.color = '#e5484d';
+    h.style.left = (r.left + r.width / 2) + 'px'; h.style.top = (r.top - 40) + 'px';
+    document.body.appendChild(h); setTimeout(function () { h.remove(); }, 1300);
+  }
+
+  // ---------- the invite (preview before installing) ----------
+  var raw = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var invite = (raw.length === 6 || raw.length === 8) ? raw : '';
+  var partner = '';
+  var play = 'https://play.google.com/store/apps/details?id=' + PKG + (invite ? '&referrer=' + encodeURIComponent('invite=' + invite) : '');
+  $('play').href = $('bad_play').href = play;
+  [$('play'), $('bad_play')].forEach(function (a) { a.addEventListener('click', function () { fn({ action: 'click' }).catch(function () {}); }); });
+  if (platform === 'android' && invite) {
+    $('have').href = 'intent://join/' + invite + '#Intent;scheme=minima;package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+  } else { show('have', false); }
+
+  var LIVE = 'together_live';
+  function live() { try { return JSON.parse(localStorage.getItem(LIVE) || 'null'); } catch (e) { return null; } }
+
+  function start() {
+    buildInks();
+    window.addEventListener('resize', resize);
+    if (!invite) { if (live()) return liveMode(); location.replace('/'); return; }
+    var counted = sessionStorage.getItem('counted_' + invite);
+    fn({ action: 'peek', invite: invite, count: !counted }).then(function (res) {
+      show('loading', false);
+      if (!res.ok) {
+        if (live()) return liveMode();
+        if (res.reason === 'rate') toast(t('rate'));
+        show('bad', true); return;
+      }
+      sessionStorage.setItem('counted_' + invite, '1');
+      partner = (res.name || '').trim();
+      theirs = (res.strokes || []).filter(Boolean);
+      $('title').textContent = theirs.length ? t('title', partner) : t('title_empty', partner);
+      $('sub').textContent = t('sub');
+      $('web_sub').textContent = t('web_sub', partner);
+      show('paperbox', true); drawing = true; resize();
+    }).catch(function () { $('loading').querySelector('h1').textContent = t('offline'); });
+  }
+
+  $('undo').onclick = function () {
+    if (onLive) { liveUndo(); return; }
+    mine.pop(); changed(); redraw();
+  };
+  $('heart').onclick = function (e) {
+    flyHeart(e.currentTarget);
+    if (onLive) { liveHeart(); return; }
+    mine.push({ c: INKS[1], w: 0.12 + Math.random() * 0.05, p: [0.25 + Math.random() * 0.5, 0.25 + Math.random() * 0.5], t: 's:heart' });
+    $('hint').style.opacity = 0; changed(); redraw();
+  };
+  $('send').onclick = function () {
+    var btn = $('send'); btn.disabled = true;
+    fn({ action: 'reply', invite: invite, strokes: mine }).then(function (res) {
+      if (!res.ok) { btn.disabled = false; toast(res.reason === 'rate' ? t('rate') : res.reason === 'invalid' ? t('bad_title') : t('offline')); return; }
+      theirs = theirs.concat(mine); mine = []; changed(); redraw();
+      toast(t('sent', partner));
+      $('title').textContent = t('sent', partner);
+      show('next', true);
+      // Android: the app. iPhone: drawing on here. Anything else: both.
+      show('next_android', platform !== 'ios');
+      show('next_web', platform !== 'android');
+      $('next').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function () { btn.disabled = false; toast(t('offline')); });
+  };
+  $('keep').onclick = function () {
+    var btn = $('keep'); btn.disabled = true;
+    var device = 'web-' + hex(16), secret = hex(32), name = $('name').value.trim();
+    fn({ action: 'join', invite: invite, device: device, name: name }).then(function (res) {
+      if (!res.ok || !res.code) { btn.disabled = false; toast(t('offline')); return; }
+      localStorage.setItem(LIVE, JSON.stringify({ code: res.code, device: device, secret: secret, partner: partner, gen: -1, since: 0 }));
+      return rpc('paper_member_secret', { p_code: res.code, p_device: device, p_secret: secret }, secret).catch(function () {}).then(function () {
+        history.replaceState(null, '', location.pathname);
+        liveMode();
+      });
+    }).catch(function () { btn.disabled = false; toast(t('offline')); });
+  };
+
+  // ---------- for good, in the browser (no Android phone) ----------
+  var onLive = false, me = null, ids = [];
+  function save() { localStorage.setItem(LIVE, JSON.stringify(me)); }
+  function liveMode() {
+    me = live(); onLive = true; drawing = true;
+    show('loading', false); show('bad', false); show('next', false); show('send', false); show('have', false); show('paperbox', true);
+    show('a2hs', platform === 'ios' && !navigator.standalone);
+    $('title').textContent = t('live_title', me.partner);
+    $('sub').textContent = t('live_sub');
+    theirs = []; mine = []; ids = []; me.gen = -1; me.since = 0;
+    resize(); sync(); setInterval(function () { if (!document.hidden) sync(); }, 4000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
+    rpc('paper_info', { p_code: me.code }, me.secret).then(function (info) {
+      var other = ((info && info.members) || []).filter(function (m) { return m.d !== me.device && (m.n || '').trim(); })[0];
+      if (other) { me.partner = other.n.trim(); save(); $('title').textContent = t('live_title', me.partner); }
+    }).catch(function () {});
+  }
+  var syncing = false;
+  function sync() {
+    if (syncing) return; syncing = true;
+    rpc('paper_sync', { p_code: me.code, p_since: me.since, p_generation: me.gen }, me.secret).then(function (res) {
+      syncing = false;
+      if (!res) { localStorage.removeItem(LIVE); toast(t('gone')); show('paperbox', false); show('bad', true); return; }
+      if (res.reset) { theirs = []; ids = []; }
+      me.gen = res.generation;
+      (res.strokes || []).forEach(function (s) { if (ids.indexOf(s.id) < 0) { ids.push(s.id); theirs.push(s.d); } me.since = Math.max(me.since, s.id); });
+      // What this page sent is now in theirs (from the server), in the server's order.
+      mine = mine.filter(function (s) { return !s._id || ids.indexOf(s._id) < 0; });
+      save(); redraw();
+    }).catch(function () { syncing = false; });
+  }
+  onStroke = function (s) {
+    if (!onLive) return;
+    rpc('paper_add_stroke', { p_code: me.code, p_author: me.device, p_data: { c: s.c, w: s.w, p: s.p } }, me.secret).then(function (id) {
+      s._id = id; fn({ action: 'push', code: me.code, device: me.device, kind: 'stroke' }).catch(function () {});
+      sync();
+    }).catch(function () { toast(t('offline')); mine.splice(mine.indexOf(s), 1); redraw(); });
+  };
+  function liveUndo() {
+    rpc('paper_undo', { p_code: me.code, p_author: me.device }, me.secret).then(function () { me.since = 0; me.gen = -1; sync(); }).catch(function () { toast(t('offline')); });
+  }
+  function liveHeart() {
+    rpc('paper_member_signal', { p_code: me.code, p_device: me.device, p_kind: 'nudge', p_value: '' }, me.secret).then(function () {
+      fn({ action: 'push', code: me.code, device: me.device, kind: 'nudge' }).catch(function () {});
+      toast(t('heart_sent'));
+    }).catch(function () { toast(t('offline')); });
+  }
+
+  // Another invite opened in the same tab: start over with it.
+  window.addEventListener('hashchange', function () { location.reload(); });
+  start();
+})();
+</script>
+</body>
+</html>
