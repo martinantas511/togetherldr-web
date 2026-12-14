@@ -57,12 +57,19 @@
   <section id="bad" class="hidden">
     <h1 data-t="bad_title"></h1>
     <p data-t="bad_sub"></p>
+    <a class="btn hidden" id="bad_open" data-t="bad_open" href="#"></a>
     <a class="btn alt" id="bad_play" data-t="play" href="#"></a>
   </section>
 
   <section id="paperbox" class="hidden">
     <h1 id="title"></h1>
     <p id="sub"></p>
+      <div class="card hidden" id="next_android">
+        <h2 data-t="next_title"></h2>
+        <p data-t="next_sub"></p>
+        <a class="btn" id="play" data-t="play" href="#"></a>
+        <p class="note" data-t="play_note"></p>
+      </div>
     <div class="paper" id="paper"><canvas id="cv"></canvas><div class="hint" id="hint" data-t="hint"></div></div>
     <div class="tools" id="tools">
       <span id="inks"></span>
@@ -73,12 +80,6 @@
     <button class="btn" id="send" data-t="send" disabled></button>
 
     <div id="next" class="hidden">
-      <div class="card" id="next_android">
-        <h2 data-t="next_title"></h2>
-        <p data-t="next_sub"></p>
-        <a class="btn" id="play" data-t="play" href="#"></a>
-        <p class="note" data-t="play_note"></p>
-      </div>
       <div class="card" id="next_web">
         <h2 data-t="web_title"></h2>
         <p id="web_sub"></p>
@@ -115,7 +116,7 @@
       web_sub: 'Together is Android only for now, but you can keep drawing right here.',
       name_ph: 'Your name (they\'ll see it)', keep: 'Keep drawing here',
       have: 'Already have Together? Open it',
-      bad_title: 'This invite has expired or was already used', bad_sub: 'Ask them to send you a new one from the app.',
+      bad_title: 'This invite was already used or has expired', bad_sub: 'Already connected? Just open Together. If not, ask them for a new invite from the app.', bad_open: 'Open Together',
       live_title_n: 'Our paper with {n}', live_title: 'Our paper', live_sub: 'Draw and it appears on their home screen. Tap ❤ to send a heart.',
       heart_sent: 'Heart sent', offline: 'No connection, try again', rate: 'Too many tries, wait a bit', gone: 'This paper isn\'t shared with you any more.',
       a2hs: 'Tip: Share ▸ Add to Home Screen, and it opens like an app.'
@@ -133,7 +134,7 @@
       web_sub: 'Together je zatiaľ len pre Android, ale kresliť môžeš aj tu.',
       name_ph: 'Tvoje meno (uvidí ho)', keep: 'Kresliť ďalej tu',
       have: 'Už máš Together? Otvor ho',
-      bad_title: 'Pozvánka už vypršala alebo bola použitá', bad_sub: 'Popros o novú, pošle ti ju z appky.',
+      bad_title: 'Táto pozvánka už bola použitá alebo vypršala', bad_sub: 'Už ste spojení? Stačí otvoriť Together. Ak nie, popros o novú pozvánku z appky.', bad_open: 'Otvoriť Together',
       live_title_n: 'Náš papier s {n}', live_title: 'Náš papier', live_sub: 'Kresli a uvidí to na svojej ploche. Ťukni na ❤ a pošleš srdce.',
       heart_sent: 'Srdce poslané', offline: 'Bez pripojenia, skús znova', rate: 'Priveľa pokusov, chvíľu počkaj', gone: 'Tento papier už s tebou nie je zdieľaný.',
       a2hs: 'Tip: Zdieľať ▸ Pridať na plochu a otvorí sa ako appka.'
@@ -151,7 +152,7 @@
       web_sub: 'Together je zatím jen pro Android, ale kreslit můžeš i tady.',
       name_ph: 'Tvoje jméno (uvidí ho)', keep: 'Kreslit dál tady',
       have: 'Už máš Together? Otevři ho',
-      bad_title: 'Pozvánka vypršela nebo byla použita', bad_sub: 'Popros o novou, pošle ti ji z aplikace.',
+      bad_title: 'Tahle pozvánka už byla použita nebo vypršela', bad_sub: 'Už jste spojení? Stačí otevřít Together. Pokud ne, popros o novou pozvánku z aplikace.', bad_open: 'Otevřít Together',
       live_title_n: 'Náš papír s {n}', live_title: 'Náš papír', live_sub: 'Kresli a uvidí to na své ploše. Klepni na ❤ a pošleš srdce.',
       heart_sent: 'Srdce posláno', offline: 'Bez připojení, zkus znovu', rate: 'Příliš mnoho pokusů, chvíli počkej', gone: 'Tenhle papír už s tebou není sdílený.',
       a2hs: 'Tip: Sdílet ▸ Přidat na plochu a otevře se jako aplikace.'
@@ -169,7 +170,7 @@
       web_sub: 'Together gibt es vorerst nur für Android, aber du kannst hier weitermalen.',
       name_ph: 'Dein Name (wird angezeigt)', keep: 'Hier weitermalen',
       have: 'Together schon installiert? Öffnen',
-      bad_title: 'Diese Einladung ist abgelaufen oder wurde schon benutzt', bad_sub: 'Bitte um eine neue aus der App.',
+      bad_title: 'Diese Einladung wurde schon benutzt oder ist abgelaufen', bad_sub: 'Schon verbunden? Öffne einfach Together. Sonst bitte um eine neue Einladung aus der App.', bad_open: 'Together öffnen',
       live_title_n: 'Unser Blatt mit {n}', live_title: 'Unser Blatt', live_sub: 'Mal etwas, es erscheint auf dem Startbildschirm. Tippe ❤ für ein Herz.',
       heart_sent: 'Herz gesendet', offline: 'Keine Verbindung, versuch es nochmal', rate: 'Zu viele Versuche, warte kurz', gone: 'Dieses Blatt wird nicht mehr mit dir geteilt.',
       a2hs: 'Tipp: Teilen ▸ Zum Home-Bildschirm, dann öffnet es sich wie eine App.'
@@ -187,7 +188,7 @@
       web_sub: 'Together es solo para Android por ahora, pero puedes seguir dibujando aquí.',
       name_ph: 'Tu nombre (lo verá)', keep: 'Seguir dibujando aquí',
       have: '¿Ya tienes Together? Ábrelo',
-      bad_title: 'Esta invitación ha caducado o ya se usó', bad_sub: 'Pide una nueva desde la app.',
+      bad_title: 'Esta invitación ya se usó o ha caducado', bad_sub: '¿Ya estáis conectados? Solo abre Together. Si no, pide una invitación nueva desde la app.', bad_open: 'Abrir Together',
       live_title_n: 'Nuestro papel con {n}', live_title: 'Nuestro papel', live_sub: 'Dibuja y aparecerá en su pantalla de inicio. Toca ❤ para enviar un corazón.',
       heart_sent: 'Corazón enviado', offline: 'Sin conexión, inténtalo de nuevo', rate: 'Demasiados intentos, espera un poco', gone: 'Este papel ya no se comparte contigo.',
       a2hs: 'Consejo: Compartir ▸ Añadir a pantalla de inicio, y se abre como una app.'
@@ -387,6 +388,8 @@
   [$('play'), $('bad_play')].forEach(function (a) { a.addEventListener('click', function () { fn({ action: 'click' }).catch(function () {}); }); });
   if (platform === 'android' && invite) {
     $('have').href = 'intent://join/' + invite + '#Intent;scheme=minima;package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+    $('bad_open').href = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+    show('bad_open', true);
   } else { show('have', false); }
 
   var LIVE = 'together_live';
@@ -411,6 +414,8 @@
       $('sub').textContent = t('sub');
       $('web_sub').textContent = t('web_sub', partner);
       show('paperbox', true); drawing = true; resize();
+      // Android: Google Play right away, drawing back is optional (it used to wait for "Send").
+      if (platform === 'android') show('next_android', true);
     }).catch(function () { $('loading').querySelector('h1').textContent = t('offline'); });
   }
 
