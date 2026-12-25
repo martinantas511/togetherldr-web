@@ -14,7 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<!-- No start_url in it on purpose: the home screen icon then opens the address it was added from, with the personal key. -->
+<link rel="manifest" href="/j/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Together">
 <style>
@@ -22,6 +23,7 @@
   @media (prefers-color-scheme: dark) { :root { --bg:#121014; --fg:#ececf1; --muted:#9a9aa6; --card:#1d1a20; --line:#2c2830; --ink:#f4ecef; --on-ink:#1c1719; } }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font-family: inherit; }
   main { max-width: 560px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px 40px; }
   h1 { font-size: 26px; line-height: 1.2; margin: 8px 0 6px; letter-spacing: -.01em; }
   p { margin: 0 0 14px; color: var(--muted); }
@@ -42,6 +44,23 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin: 16px 0; }
   .card h2 { font-size: 19px; margin: 0 0 6px; }
   input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 16px system-ui, sans-serif; margin: 6px 0 12px; }
+  .duo { display: flex; gap: 10px; margin: 0 0 12px; }
+  .who { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+  .who b { display: block; font-size: 13px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who .face { font-size: 30px; line-height: 1.3; min-height: 39px; }
+  .who .said { font-size: 15px; overflow-wrap: anywhere; }
+  .moods { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 12px; padding: 2px 16px; scrollbar-width: none; }
+  .moods::-webkit-scrollbar { display: none; }
+  .moods button { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font-size: 24px; line-height: 1; padding: 0; cursor: pointer; }
+  .moods button.on { border: 2px solid var(--fg); }
+  .row { display: flex; gap: 8px; margin: 0 0 14px; }
+  .row input { margin: 0; min-width: 0; flex: 1; }
+  .row .tool { height: auto; min-height: 48px; border-radius: 14px; }
+  .label { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+  .steps { margin: 0 0 14px; padding-left: 22px; }
+  .steps li { margin: 0 0 8px; }
+  .steps svg { width: 18px; height: 18px; vertical-align: -3px; }
+  .link { background: none; border: 0; padding: 12px; color: var(--muted); font: 14px system-ui, sans-serif; text-decoration: underline; cursor: pointer; display: block; margin: 0 auto; min-height: 44px; }
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--on-ink);
            padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; }
   .toast.on { opacity: 1; }
@@ -60,6 +79,36 @@
     <a class="btn hidden" id="bad_open" data-t="bad_open" href="#"></a>
     <a class="btn" id="bad_ask" data-t="bad_ask" href="#"></a>
     <a class="btn alt" id="bad_play" data-t="play" href="#"></a>
+  </section>
+
+  <!-- Opened from the home screen without the paper: the personal link brings it back. -->
+  <section id="lost" class="hidden">
+    <h1 data-t="lost_title"></h1>
+    <p data-t="lost_sub"></p>
+    <input id="lost_key" autocomplete="off" autocapitalize="off" spellcheck="false" data-ph="lost_ph">
+    <button class="btn" id="lost_go" data-t="lost_go"></button>
+  </section>
+
+  <!-- Instagram, Facebook…: their own browser forgets everything, so join in Safari. -->
+  <div class="card hidden" id="inapp">
+    <h2 data-t="inapp_title"></h2>
+    <p data-t="inapp_sub"></p>
+    <button class="btn alt" id="inapp_copy" data-t="copy"></button>
+  </div>
+
+  <!-- iPhone: onto the home screen (only from there can it notify). -->
+  <section id="guide" class="hidden">
+    <h1 data-t="guide_title"></h1>
+    <p data-t="guide_sub"></p>
+    <div class="card">
+      <ol class="steps">
+        <li><span data-t="guide_1"></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></li>
+        <li data-t="guide_2"></li>
+        <li data-t="guide_3"></li>
+      </ol>
+      <p class="note" style="margin:0" data-t="guide_warn"></p>
+    </div>
+    <button class="btn alt" id="guide_back" data-t="guide_back"></button>
   </section>
 
   <section id="paperbox" class="hidden">
@@ -88,8 +137,33 @@
         <button class="btn alt" id="keep" data-t="keep"></button>
       </div>
     </div>
+    <div id="us" class="hidden">
+      <div class="card hidden" id="install">
+        <h2 data-t="inst_title"></h2>
+        <p data-t="inst_sub"></p>
+        <button class="btn" id="inst_go" data-t="inst_go"></button>
+      </div>
+      <div class="card hidden" id="notify">
+        <h2 data-t="push_title"></h2>
+        <p data-t="push_sub"></p>
+        <button class="btn" id="push_on" data-t="push_on"></button>
+      </div>
+      <p class="note hidden" id="push_no"></p>
+      <div class="duo">
+        <div class="who"><b id="their_name"></b><div class="face" id="their_mood"></div><div class="said" id="their_note"></div></div>
+        <div class="who"><b data-t="you"></b><div class="face" id="my_mood"></div><div class="said" id="my_note"></div></div>
+      </div>
+      <p class="label" data-t="mood_q"></p>
+      <div class="moods" id="moods"></div>
+      <label class="label" for="note" style="display:block" data-t="note_q"></label>
+      <form class="row" id="noteform">
+        <input id="note" maxlength="200" enterkeyhint="send" autocomplete="off" data-ph="note_ph">
+        <button class="tool" data-t="send"></button>
+      </form>
+      <button class="link hidden" id="push_off" data-t="push_off"></button>
+      <button class="link" id="save_link" data-t="save_link"></button>
+    </div>
     <a class="note" id="have" href="#" style="display:block;color:var(--muted)" data-t="have"></a>
-    <p class="note hidden" id="a2hs" data-t="a2hs"></p>
   </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -121,7 +195,15 @@
       ask_msg: 'Your Together invite doesn\'t work any more. Can you send me a new one? In the app: Invite the other one.', ask_copied: 'Copied. Paste it into a message to them.',
       live_title_n: 'Our paper with {n}', live_title: 'Our paper', live_sub: 'Draw and it appears on their home screen. Tap ❤ to send a heart.',
       heart_sent: 'Heart sent', offline: 'No connection, try again', rate: 'Too many tries, wait a bit', gone: 'This paper isn\'t shared with you any more.',
-      a2hs: 'Tip: Share ▸ Add to Home Screen, and it opens like an app.'
+      you: 'You', mood_q: 'How are you today?', note_q: 'A note for them', note_ph: 'Love you…', note_sent: 'Note sent', mood_sent: 'Mood sent',
+      inst_title: 'Don\'t miss what they draw', inst_sub: 'Put your paper on the home screen. It opens like an app, and it can let you know about a new drawing, a note or a heart.', inst_go: 'Show me how',
+      guide_title: 'Three taps and it\'s there', guide_sub: 'Stay on this page and do this:', guide_1: 'Tap Share (not there? tap ⋯ first)', guide_2: 'Choose “Add to Home Screen”', guide_3: 'Tap “Add” and open Together from the new icon',
+      guide_warn: 'This page now has your personal key in its address. Don\'t send it to anyone.', guide_back: 'Back to the paper',
+      push_title: 'Get told when something arrives', push_sub: 'A new drawing, a note, a mood or a heart. Nothing else.', push_on: 'Turn on notifications', push_done: 'Notifications are on', push_off: 'Turn off notifications', push_offed: 'Notifications are off',
+      push_denied: 'Notifications are blocked. Allow them in Settings ▸ Notifications ▸ Together.', push_denied_web: 'Notifications are blocked. Allow them in the browser\'s settings for this site.', push_old: 'Notifications need iOS 16.4 or newer.',
+      save_link: 'Save my personal link', link_text: 'My personal link to our paper (just for me)', link_copied: 'Copied. Keep it for yourself, it opens your paper.',
+      lost_title: 'Let\'s find your paper', lost_sub: 'Open Together in Safari, tap “Save my personal link” and copy it. Then paste it here.', lost_ph: 'Personal link', lost_go: 'Open our paper', lost_bad: 'That\'s not a personal link',
+      inapp_title: 'Open this in Safari', inapp_sub: 'Here, inside another app, the paper wouldn\'t stay with you. Copy the link and open it in Safari.', copy: 'Copy the link', copied: 'Copied'
     },
     sk: {
       title_n: 'Kresba pre teba od {n}', title: 'Kresba pre teba',
@@ -140,7 +222,15 @@
       ask_msg: 'Tvoja pozvánka do Together už neplatí. Pošleš mi novú? V appke: Pozvi druhú stranu.', ask_copied: 'Skopírované. Vlož to do správy.',
       live_title_n: 'Náš papier s {n}', live_title: 'Náš papier', live_sub: 'Kresli a uvidí to na svojej ploche. Ťukni na ❤ a pošleš srdce.',
       heart_sent: 'Srdce poslané', offline: 'Bez pripojenia, skús znova', rate: 'Priveľa pokusov, chvíľu počkaj', gone: 'Tento papier už s tebou nie je zdieľaný.',
-      a2hs: 'Tip: Zdieľať ▸ Pridať na plochu a otvorí sa ako appka.'
+      you: 'Ty', mood_q: 'Ako sa dnes máš?', note_q: 'Odkaz', note_ph: 'Ľúbim ťa…', note_sent: 'Odkaz poslaný', mood_sent: 'Nálada poslaná',
+      inst_title: 'Nech ti nič neujde', inst_sub: 'Pridaj si váš papier na plochu. Otvorí sa ako appka a dá ti vedieť o novej kresbe, odkaze aj srdci.', inst_go: 'Ukáž mi ako',
+      guide_title: 'Stačia tri ťuknutia', guide_sub: 'Zostaň na tejto stránke a urob toto:', guide_1: 'Ťukni na Zdieľať (ak ho nevidíš, najprv na ⋯)', guide_2: 'Vyber „Pridať na plochu“', guide_3: 'Ťukni na „Pridať“ a otvor Together z novej ikony',
+      guide_warn: 'V adrese tejto stránky je teraz tvoj osobný kľúč. Nikomu ju neposielaj.', guide_back: 'Späť na papier',
+      push_title: 'Daj si vedieť, keď niečo príde', push_sub: 'Nová kresba, odkaz, nálada alebo srdce. Nič iné.', push_on: 'Zapnúť upozornenia', push_done: 'Upozornenia sú zapnuté', push_off: 'Vypnúť upozornenia', push_offed: 'Upozornenia sú vypnuté',
+      push_denied: 'Upozornenia sú zablokované. Povoľ ich v Nastavenia ▸ Upozornenia ▸ Together.', push_denied_web: 'Upozornenia sú zablokované. Povoľ ich v nastaveniach prehliadača pre túto stránku.', push_old: 'Upozornenia potrebujú iOS 16.4 alebo novší.',
+      save_link: 'Uložiť môj osobný odkaz', link_text: 'Môj osobný odkaz na náš papier (len pre mňa)', link_copied: 'Skopírované. Nechaj si ho pre seba, otvára váš papier.',
+      lost_title: 'Nájdime váš papier', lost_sub: 'Otvor Together v Safari, ťukni na „Uložiť môj osobný odkaz“ a skopíruj ho. Potom ho vlož sem.', lost_ph: 'Osobný odkaz', lost_go: 'Otvoriť náš papier', lost_bad: 'Toto nie je osobný odkaz',
+      inapp_title: 'Otvor to v Safari', inapp_sub: 'Tu, vnútri inej appky, by ti papier neostal. Skopíruj odkaz a otvor ho v Safari.', copy: 'Skopírovať odkaz', copied: 'Skopírované'
     },
     cs: {
       title_n: 'Kresba pro tebe od {n}', title: 'Kresba pro tebe',
@@ -159,7 +249,15 @@
       ask_msg: 'Tvoje pozvánka do Together už neplatí. Pošleš mi novou? V aplikaci: Pozvi druhou stranu.', ask_copied: 'Zkopírováno. Vlož to do zprávy.',
       live_title_n: 'Náš papír s {n}', live_title: 'Náš papír', live_sub: 'Kresli a uvidí to na své ploše. Klepni na ❤ a pošleš srdce.',
       heart_sent: 'Srdce posláno', offline: 'Bez připojení, zkus znovu', rate: 'Příliš mnoho pokusů, chvíli počkej', gone: 'Tenhle papír už s tebou není sdílený.',
-      a2hs: 'Tip: Sdílet ▸ Přidat na plochu a otevře se jako aplikace.'
+      you: 'Ty', mood_q: 'Jak se dnes máš?', note_q: 'Vzkaz', note_ph: 'Miluju tě…', note_sent: 'Vzkaz poslán', mood_sent: 'Nálada poslána',
+      inst_title: 'Ať ti nic neuteče', inst_sub: 'Přidej si váš papír na plochu. Otevře se jako aplikace a dá ti vědět o nové kresbě, vzkazu i srdci.', inst_go: 'Ukaž mi jak',
+      guide_title: 'Stačí tři klepnutí', guide_sub: 'Zůstaň na téhle stránce a udělej tohle:', guide_1: 'Klepni na Sdílet (když ho nevidíš, nejdřív na ⋯)', guide_2: 'Vyber „Přidat na plochu“', guide_3: 'Klepni na „Přidat“ a otevři Together z nové ikony',
+      guide_warn: 'V adrese téhle stránky je teď tvůj osobní klíč. Nikomu ji neposílej.', guide_back: 'Zpět na papír',
+      push_title: 'Dej si vědět, když něco přijde', push_sub: 'Nová kresba, vzkaz, nálada nebo srdce. Nic jiného.', push_on: 'Zapnout oznámení', push_done: 'Oznámení jsou zapnutá', push_off: 'Vypnout oznámení', push_offed: 'Oznámení jsou vypnutá',
+      push_denied: 'Oznámení jsou zablokovaná. Povol je v Nastavení ▸ Oznámení ▸ Together.', push_denied_web: 'Oznámení jsou zablokovaná. Povol je v nastavení prohlížeče pro tuhle stránku.', push_old: 'Oznámení potřebují iOS 16.4 nebo novější.',
+      save_link: 'Uložit můj osobní odkaz', link_text: 'Můj osobní odkaz na náš papír (jen pro mě)', link_copied: 'Zkopírováno. Nech si ho pro sebe, otevírá váš papír.',
+      lost_title: 'Najděme váš papír', lost_sub: 'Otevři Together v Safari, klepni na „Uložit můj osobní odkaz“ a zkopíruj ho. Pak ho vlož sem.', lost_ph: 'Osobní odkaz', lost_go: 'Otevřít náš papír', lost_bad: 'Tohle není osobní odkaz',
+      inapp_title: 'Otevři to v Safari', inapp_sub: 'Tady, uvnitř jiné aplikace, by ti papír nezůstal. Zkopíruj odkaz a otevři ho v Safari.', copy: 'Zkopírovat odkaz', copied: 'Zkopírováno'
     },
     de: {
       title_n: '{n} hat dir etwas gemalt', title: 'Jemand hat dir etwas gemalt',
@@ -178,7 +276,15 @@
       ask_msg: 'Deine Together-Einladung funktioniert nicht mehr. Schickst du mir eine neue? In der App unter Einladen.', ask_copied: 'Kopiert. Füge es in eine Nachricht ein.',
       live_title_n: 'Unser Blatt mit {n}', live_title: 'Unser Blatt', live_sub: 'Mal etwas, es erscheint auf dem Startbildschirm. Tippe ❤ für ein Herz.',
       heart_sent: 'Herz gesendet', offline: 'Keine Verbindung, versuch es nochmal', rate: 'Zu viele Versuche, warte kurz', gone: 'Dieses Blatt wird nicht mehr mit dir geteilt.',
-      a2hs: 'Tipp: Teilen ▸ Zum Home-Bildschirm, dann öffnet es sich wie eine App.'
+      you: 'Du', mood_q: 'Wie geht\'s dir heute?', note_q: 'Eine Notiz', note_ph: 'Hab dich lieb…', note_sent: 'Notiz gesendet', mood_sent: 'Stimmung gesendet',
+      inst_title: 'Verpass nichts', inst_sub: 'Leg euer Blatt auf den Home-Bildschirm. Es öffnet sich wie eine App und meldet neue Zeichnungen, Notizen und Herzen.', inst_go: 'Zeig mir wie',
+      guide_title: 'Dreimal tippen, fertig', guide_sub: 'Bleib auf dieser Seite und mach das:', guide_1: 'Tippe auf Teilen (nicht da? Zuerst auf ⋯)', guide_2: 'Wähle „Zum Home-Bildschirm“', guide_3: 'Tippe auf „Hinzufügen“ und öffne Together über das neue Symbol',
+      guide_warn: 'In der Adresse dieser Seite steht jetzt dein persönlicher Schlüssel. Schick sie niemandem.', guide_back: 'Zurück zum Blatt',
+      push_title: 'Erfahre, wenn etwas ankommt', push_sub: 'Eine neue Zeichnung, eine Notiz, eine Stimmung oder ein Herz. Sonst nichts.', push_on: 'Mitteilungen einschalten', push_done: 'Mitteilungen sind an', push_off: 'Mitteilungen ausschalten', push_offed: 'Mitteilungen sind aus',
+      push_denied: 'Mitteilungen sind blockiert. Erlaube sie unter Einstellungen ▸ Mitteilungen ▸ Together.', push_denied_web: 'Mitteilungen sind blockiert. Erlaube sie in den Browser-Einstellungen für diese Seite.', push_old: 'Mitteilungen brauchen iOS 16.4 oder neuer.',
+      save_link: 'Meinen persönlichen Link sichern', link_text: 'Mein persönlicher Link zu unserem Blatt (nur für mich)', link_copied: 'Kopiert. Behalte ihn für dich, er öffnet euer Blatt.',
+      lost_title: 'Finden wir euer Blatt', lost_sub: 'Öffne Together in Safari, tippe auf „Meinen persönlichen Link sichern“ und kopiere ihn. Füge ihn dann hier ein.', lost_ph: 'Persönlicher Link', lost_go: 'Unser Blatt öffnen', lost_bad: 'Das ist kein persönlicher Link',
+      inapp_title: 'Öffne das in Safari', inapp_sub: 'Hier, in einer anderen App, würde dir das Blatt nicht bleiben. Kopiere den Link und öffne ihn in Safari.', copy: 'Link kopieren', copied: 'Kopiert'
     },
     es: {
       title_n: '{n} te ha dibujado algo', title: 'Alguien te ha dibujado algo',
@@ -197,7 +303,15 @@
       ask_msg: 'Tu invitación de Together ya no funciona. ¿Me mandas otra? Se hace en la app, en Invitar.', ask_copied: 'Copiado. Pégalo en un mensaje.',
       live_title_n: 'Nuestro papel con {n}', live_title: 'Nuestro papel', live_sub: 'Dibuja y aparecerá en su pantalla de inicio. Toca ❤ para enviar un corazón.',
       heart_sent: 'Corazón enviado', offline: 'Sin conexión, inténtalo de nuevo', rate: 'Demasiados intentos, espera un poco', gone: 'Este papel ya no se comparte contigo.',
-      a2hs: 'Consejo: Compartir ▸ Añadir a pantalla de inicio, y se abre como una app.'
+      you: 'Tú', mood_q: '¿Cómo estás hoy?', note_q: 'Una nota', note_ph: 'Te quiero…', note_sent: 'Nota enviada', mood_sent: 'Estado enviado',
+      inst_title: 'Que no se te escape nada', inst_sub: 'Pon vuestro papel en la pantalla de inicio. Se abre como una app y te avisa de un dibujo, una nota o un corazón.', inst_go: 'Enséñame cómo',
+      guide_title: 'Tres toques y listo', guide_sub: 'Quédate en esta página y haz esto:', guide_1: 'Toca Compartir (si no lo ves, primero ⋯)', guide_2: 'Elige «Añadir a pantalla de inicio»', guide_3: 'Toca «Añadir» y abre Together desde el nuevo icono',
+      guide_warn: 'La dirección de esta página lleva ahora tu clave personal. No se la mandes a nadie.', guide_back: 'Volver al papel',
+      push_title: 'Entérate cuando llegue algo', push_sub: 'Un dibujo, una nota, un estado o un corazón. Nada más.', push_on: 'Activar notificaciones', push_done: 'Notificaciones activadas', push_off: 'Desactivar notificaciones', push_offed: 'Notificaciones desactivadas',
+      push_denied: 'Las notificaciones están bloqueadas. Permítelas en Ajustes ▸ Notificaciones ▸ Together.', push_denied_web: 'Las notificaciones están bloqueadas. Permítelas en los ajustes del navegador para este sitio.', push_old: 'Las notificaciones necesitan iOS 16.4 o posterior.',
+      save_link: 'Guardar mi enlace personal', link_text: 'Mi enlace personal a nuestro papel (solo para mí)', link_copied: 'Copiado. Guárdalo para ti, abre vuestro papel.',
+      lost_title: 'Busquemos vuestro papel', lost_sub: 'Abre Together en Safari, toca «Guardar mi enlace personal» y cópialo. Luego pégalo aquí.', lost_ph: 'Enlace personal', lost_go: 'Abrir nuestro papel', lost_bad: 'Eso no es un enlace personal',
+      inapp_title: 'Ábrelo en Safari', inapp_sub: 'Aquí, dentro de otra app, el papel no se quedaría contigo. Copia el enlace y ábrelo en Safari.', copy: 'Copiar el enlace', copied: 'Copiado'
     }
   };
   var lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
@@ -208,6 +322,7 @@
     return s;
   }
   document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+  document.querySelectorAll('[data-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-ph')); });
   document.getElementById('name').placeholder = t('name_ph');
 
   var $ = function (id) { return document.getElementById(id); };
@@ -221,6 +336,9 @@
   var ua = navigator.userAgent;
   var platform = /android/i.test(ua) ? 'android'
     : (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'ios' : 'other';
+  var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  // Safari and the other real iPhone browsers say "Safari/"; a page inside Instagram or Facebook doesn't.
+  var inApp = platform === 'ios' && !standalone && (!/Safari\//.test(ua) || /FBAN|FBAV|Instagram|Line\//.test(ua));
 
   // ---------- network ----------
   function fn(body) {
@@ -331,6 +449,7 @@
     strokePath(g, s, a);
   }
   function draw() {
+    if (!cv.width || !cv.height) return;   // hidden (the guide is open)
     var a = area(), d = window.devicePixelRatio || 1;
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -385,8 +504,38 @@
     document.body.appendChild(h); setTimeout(function () { h.remove(); }, 1300);
   }
 
+  // ---------- the personal link: #m= + the paper's code, this browser's id and its secret ----------
+  // After # nothing is sent to any server. The home screen icon keeps it too: on iPhone the icon has
+  // its own storage, so without the key it would open to nothing (and the invite is already used).
+  var LIVE = 'together_live', USED = 'together_key';
+  function store(key, value) { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (e) {} }
+  function live() { try { return JSON.parse(localStorage.getItem(LIVE) || 'null'); } catch (e) { return null; } }
+  function keyOf(m) {
+    var bytes = (m.code + m.device.slice(4) + m.secret).match(/../g).map(function (h) { return String.fromCharCode(parseInt(h, 16)); }).join('');
+    return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromKey(text) {
+    var m = /(?:^|#m=)([\w-]{107})\s*$/.exec(String(text || '').trim());
+    if (!m) return null;
+    try {
+      var all = Array.prototype.map.call(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), function (c) { return ('0' + c.charCodeAt(0).toString(16)).slice(-2); }).join('');
+      return { key: m[1], code: all.slice(0, 64), device: 'web-' + all.slice(64, 96), secret: all.slice(96, 160), partner: '' };
+    } catch (e) { return null; }
+  }
+  function personalLink() { return location.origin + '/j/#m=' + keyOf(live()); }
+  /** Takes the paper from a personal link. The icon brings the same link every time: once is enough,
+   *  or its old code would replace a newer one. */
+  function take(found) {
+    var now = live(), used = null;
+    try { used = localStorage.getItem(USED); } catch (e) {}
+    if (now && (used === found.key || now.device === found.device)) return;
+    store(LIVE, JSON.stringify({ code: found.code, device: found.device, secret: found.secret, partner: '' }));
+    store(USED, found.key);
+  }
+
   // ---------- the invite (preview before installing) ----------
-  var raw = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var personal = /^#m=/.test(location.hash) ? fromKey(location.hash) : null;
+  var raw = (/^#m=/.test(location.hash) ? '' : location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   var invite = (raw.length === 6 || raw.length === 8) ? raw : '';
   var partner = '';
   var play = 'https://play.google.com/store/apps/details?id=' + PKG + (invite ? '&referrer=' + encodeURIComponent('invite=' + invite) : '');
@@ -406,13 +555,23 @@
     show('bad_open', true);
   } else { show('have', false); }
 
-  var LIVE = 'together_live';
-  function live() { try { return JSON.parse(localStorage.getItem(LIVE) || 'null'); } catch (e) { return null; } }
-
   function start() {
     buildInks();
     window.addEventListener('resize', resize);
-    if (!invite) { if (live()) return liveMode(); location.replace('/'); return; }
+    if (standalone) {
+      try { if (!localStorage.getItem('together_home')) { store('together_home', '1'); fn({ action: 'home_screen' }).catch(function () {}); } } catch (e) {}
+    }
+    if (personal) {
+      take(personal);
+      if (platform === 'ios' && !standalone && !inApp) return guide();   // the page to add to the home screen
+      history.replaceState(null, '', location.pathname);
+    }
+    if (!invite) {
+      if (live()) return liveMode();
+      if (standalone || personal) { show('loading', false); show('lost', true); return; }
+      location.replace('/'); return;
+    }
+    if (inApp) show('inapp', true);
     var counted = sessionStorage.getItem('counted_' + invite);
     fn({ action: 'peek', invite: invite, count: !counted }).then(function (res) {
       show('loading', false);
@@ -459,10 +618,16 @@
   };
   $('keep').onclick = function () {
     var btn = $('keep'); btn.disabled = true;
-    var device = 'web-' + hex(16), secret = hex(32), name = $('name').value.trim();
-    fn({ action: 'join', invite: invite, device: device, name: name }).then(function (res) {
+    var name = $('name').value.trim(), joining = null;
+    // The same id on a second try: if the first answer got lost, the invite is already ours.
+    try { joining = JSON.parse(localStorage.getItem('together_joining') || 'null'); } catch (e) {}
+    if (!joining || joining.invite !== invite) joining = { invite: invite, device: 'web-' + hex(16), secret: hex(32) };
+    store('together_joining', JSON.stringify(joining));
+    var device = joining.device, secret = joining.secret;
+    fn({ action: 'join', invite: invite, device: device, secret: secret, name: name }).then(function (res) {
       if (!res.ok || !res.code) { btn.disabled = false; toast(t('offline')); return; }
-      localStorage.setItem(LIVE, JSON.stringify({ code: res.code, device: device, secret: secret, partner: partner, gen: -1, since: 0 }));
+      store(LIVE, JSON.stringify({ code: res.code, device: device, secret: secret, partner: partner }));
+      store('together_joining', null);
       return rpc('paper_member_secret', { p_code: res.code, p_device: device, p_secret: secret }, secret).catch(function () {}).then(function () {
         history.replaceState(null, '', location.pathname);
         liveMode();
@@ -472,27 +637,149 @@
 
   // ---------- for good, in the browser (no Android phone) ----------
   var onLive = false, me = null, ids = [];
-  function save() { localStorage.setItem(LIVE, JSON.stringify(me)); }
+  function save() { store(LIVE, JSON.stringify(me)); }
   function liveMode() {
     me = live(); onLive = true; drawing = true;
     show('loading', false); show('bad', false); show('next', false); show('send', false); show('have', false); show('paperbox', true);
-    show('a2hs', platform === 'ios' && !navigator.standalone);
+    show('us', true); buildMoods(); pushState();
     $('title').textContent = t('live_title', me.partner);
     $('sub').textContent = t('live_sub');
     theirs = []; mine = []; ids = []; me.gen = -1; me.since = 0;
     resize(); sync(); setInterval(function () { if (!document.hidden) sync(); }, 4000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
-    rpc('paper_info', { p_code: me.code }, me.secret).then(function (info) {
-      var other = ((info && info.members) || []).filter(function (m) { return m.d !== me.device && (m.n || '').trim(); })[0];
-      if (other) { me.partner = other.n.trim(); save(); $('title').textContent = t('live_title', me.partner); }
+    setInterval(function () { if (!document.hidden) seen(true); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); pushState(); } seen(!document.hidden); });
+    window.addEventListener('pagehide', function () { seen(false); });
+  }
+
+  // ---------- mood, note and heart (the same fields the app shows) ----------
+  var MOODS = ['😊', '😍', '🥰', '😴', '😢', '😤', '🤒', '🥳', '😌', '💩', '🤯', '😎', '🫠'];
+  var infoVersion = -1;
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function moodOf(m) { return m && m.m && m.t >= today() ? m.m : ''; }   // yesterday's mood is gone, like in the app
+  function info(version) {
+    rpc('paper_info', { p_code: me.code }, me.secret).then(function (res) {
+      if (!res) return;
+      infoVersion = version;
+      var all = res.members || [], mineNow = all.filter(function (m) { return m.d === me.device; })[0];
+      var others = all.filter(function (m) { return m.d !== me.device; });
+      // Three on a paper (an old browser stays a member): the one who did something last.
+      var fresh = function (m) { return Math.max(m.t || 0, m.nt || 0, m.nu || 0); };
+      var other = others.sort(function (a, b) { return fresh(b) - fresh(a); })[0];
+      if (other && (other.n || '').trim()) { me.partner = other.n.trim(); $('title').textContent = t('live_title', me.partner); }
+      $('their_name').textContent = me.partner || '❤';
+      $('their_mood').textContent = moodOf(other);
+      $('their_note').textContent = (other && other.no) || '';
+      $('my_mood').textContent = moodOf(mineNow);
+      $('my_note').textContent = (mineNow && mineNow.no) || '';
+      markMood(moodOf(mineNow));
+      var heart = Math.max.apply(null, [0].concat(others.map(function (m) { return m.nu || 0; })));
+      if (me.heart !== undefined && heart > me.heart) { flyHeart($('their_mood')); }
+      me.heart = heart; save();
     }).catch(function () {});
   }
+  function markMood(mood) { document.querySelectorAll('#moods button').forEach(function (b) { b.classList.toggle('on', b.textContent === mood); b.setAttribute('aria-pressed', b.textContent === mood); }); }
+  function buildMoods() {
+    $('moods').textContent = '';
+    MOODS.forEach(function (mood) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = mood;
+      b.onclick = function () {
+        var before = $('my_mood').textContent; $('my_mood').textContent = mood; markMood(mood);
+        rpc('paper_member_set', { p_code: me.code, p_device: me.device, p_name: null, p_mood: mood, p_fcm: null }, me.secret)
+          .then(function () { tell('mood'); toast(t('mood_sent')); })
+          .catch(function () { $('my_mood').textContent = before; markMood(before); toast(t('offline')); });
+      };
+      $('moods').appendChild(b);
+    });
+  }
+  function tell(kind) { fn({ action: 'push', code: me.code, device: me.device, kind: kind }).catch(function () {}); }
+  $('noteform').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = $('note').value.trim(); if (!text) return;
+    rpc('paper_member_signal', { p_code: me.code, p_device: me.device, p_kind: 'note', p_value: text }, me.secret).then(function (ok) {
+      if (ok !== true) throw new Error('note');
+      $('note').value = ''; $('note').blur(); $('my_note').textContent = text; tell('note'); toast(t('note_sent'));
+    }).catch(function () { toast(t('offline')); });   // the text stays in the box
+  });
+
+  // ---------- notifications ----------
+  var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  function wantsPush() { try { return localStorage.getItem('together_push') === '1'; } catch (e) { return false; } }
+  function account(action, more) {
+    return fn(Object.assign({ action: action, code: me.code, device: me.device, secret: me.secret }, more || {}));
+  }
+  function seen(open) {
+    if (!me || !wantsPush()) return;
+    var body = JSON.stringify({ action: 'seen', code: me.code, device: me.device, secret: me.secret, open: open });
+    fetch(SUPA + '/functions/v1/web-invite', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': KEY }, body: body, keepalive: true }).catch(function () {});
+  }
+  function pushState() {
+    var iosTab = platform === 'ios' && !standalone;
+    show('install', iosTab && !inApp); show('inapp', inApp);
+    var denied = canPush && !iosTab && Notification.permission === 'denied';
+    var on = canPush && !iosTab && Notification.permission === 'granted' && wantsPush();
+    show('notify', canPush && !iosTab && !denied && !on);
+    show('push_off', on);
+    show('push_no', denied || (platform === 'ios' && standalone && !canPush));
+    $('push_no').textContent = denied ? t(platform === 'ios' ? 'push_denied' : 'push_denied_web') : t('push_old');
+    if (on && !pushState.done) { pushState.done = true; subscribe().catch(function () { pushState.done = false; }); }   // the address can change
+  }
+  function subscribe() {
+    return navigator.serviceWorker.register('/j/sw.js', { scope: '/j/' }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      return fn({ action: 'web_push_key' }).then(function (res) {
+        if (!res.key) throw new Error('key');
+        var key = Uint8Array.from(atob(res.key.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+        var ask = function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }); };
+        // Subscribed with another key before: start over.
+        return ask().catch(function () { return reg.pushManager.getSubscription().then(function (old) { if (!old) throw new Error('push'); return old.unsubscribe().then(ask); }); });
+      });
+    }).then(function (sub) {
+      var j = sub.toJSON();
+      return account('subscribe', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, lang: T[lang] ? lang : 'en' });
+    }).then(function (res) { if (!res.ok) throw new Error('subscribe'); });
+  }
+  $('push_on').onclick = function () {
+    var btn = $('push_on'); btn.disabled = true;
+    // Asked right in the tap: iPhone allows it only there.
+    Promise.resolve(Notification.requestPermission()).then(function (answer) {
+      if (answer !== 'granted') { btn.disabled = false; pushState(); return; }
+      return subscribe().then(function () { store('together_push', '1'); pushState.done = true; btn.disabled = false; toast(t('push_done')); pushState(); });
+    }).catch(function () { btn.disabled = false; toast(t('offline')); });
+  };
+  $('push_off').onclick = function () {
+    account('unsubscribe').then(function (res) {
+      if (!res.ok) throw new Error('unsubscribe');
+      store('together_push', null); pushState.done = false; toast(t('push_offed')); pushState();
+      navigator.serviceWorker.getRegistration('/j/').then(function (reg) { return reg && reg.pushManager.getSubscription(); }).then(function (s) { return s && s.unsubscribe(); }).catch(function () {});
+    }).catch(function () { toast(t('offline')); });
+  };
+
+  // ---------- the home screen and the personal link ----------
+  function guide() { show('loading', false); show('guide', true); }
+  // A real reload with the key in the address: the icon is made from the address the page was loaded with.
+  $('inst_go').onclick = function () { location.hash = 'm=' + keyOf(me); };
+  $('guide_back').onclick = function () { history.replaceState(null, '', location.pathname); show('guide', false); liveMode(); };
+  function copy(text, done) {
+    var copied = navigator.clipboard && navigator.clipboard.writeText(text);
+    if (copied) copied.then(function () { toast(done); }, function () { prompt('', text); }); else prompt('', text);
+  }
+  $('save_link').onclick = function () {
+    // iPhone: Share offers Notes and Keep; elsewhere the clipboard.
+    if (platform === 'ios' && navigator.share) { navigator.share({ text: t('link_text') + '\n' + personalLink() }).catch(function () {}); return; }
+    copy(personalLink(), t('link_copied'));
+  };
+  $('inapp_copy').onclick = function () { copy(live() ? personalLink() : location.href, live() ? t('link_copied') : t('copied')); };
+  $('lost_go').onclick = function () {
+    var found = fromKey($('lost_key').value);
+    if (!found) { toast(t('lost_bad')); return; }
+    take(found); show('lost', false); liveMode();
+  };
   var syncing = false;
   function sync() {
-    if (syncing) return; syncing = true;
+    if (syncing || !me) return; syncing = true;
     rpc('paper_sync', { p_code: me.code, p_since: me.since, p_generation: me.gen }, me.secret).then(function (res) {
       syncing = false;
-      if (!res) { localStorage.removeItem(LIVE); toast(t('gone')); show('paperbox', false); show('bad', true); return; }
+      if (!res) return moved();
+      if (res.mv !== infoVersion) info(res.mv);
       if (res.reset) { theirs = []; ids = []; }
       me.gen = res.generation;
       (res.strokes || []).forEach(function (s) { if (ids.indexOf(s.id) < 0) { ids.push(s.id); theirs.push(s.d); } me.since = Math.max(me.since, s.id); });
@@ -500,6 +787,13 @@
       mine = mine.filter(function (s) { return !s._id || ids.indexOf(s._id) < 0; });
       save(); redraw();
     }).catch(function () { syncing = false; });
+  }
+  /** The paper's code changed (someone was taken off it): a member learns the new one, anyone else is out. */
+  function moved() {
+    rpc('paper_moved', { p_code: me.code, p_device: me.device, p_secret: me.secret }, me.secret).then(function (code) {
+      if (code && code !== me.code) { me.code = code; me.gen = -1; me.since = 0; save(); sync(); return; }
+      store(LIVE, null); store('together_push', null); toast(t('gone')); show('paperbox', false); show('bad', true); onLive = false; me = null;
+    }).catch(function () {});
   }
   onStroke = function (s) {
     if (!onLive) return;
