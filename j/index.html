@@ -220,7 +220,7 @@
   var T = {
     en: {
       signin: 'Sign in', devices: 'My devices',
-      more: 'Plant, challenge and settings',
+      more: 'Voice notes, surprises and more',
       extras: 'Our little things',
       new_title: 'Your paper for two', new_sub: 'Draw, send photos and moods. Start it here and send the other one a link.', new_name: 'Your name', new_go: 'Create our paper', new_have: 'I already have one', ask_title: 'Invite your other half', ask_sub: 'Send them this link. It works on any phone and computer.', ask_send: 'Send the link', ask_keep: 'This paper lives in this browser. Save your personal link below, so you don\'t lose it.', ask_text: 'Join our paper on Together 💛',
       title_n: '{n} drew you something', title: 'Someone drew you something',
@@ -251,7 +251,7 @@
     },
     sk: {
       signin: 'Prihlásiť sa', devices: 'Moje zariadenia',
-      more: 'Rastlina, výzva a nastavenia',
+      more: 'Hlasovky, prekvapenia a ďalšie',
       extras: 'Naše drobnosti',
       new_title: 'Váš papier pre dvoch', new_sub: 'Kreslite, posielajte fotky a nálady. Založ ho tu a druhej polovičke pošli odkaz.', new_name: 'Tvoje meno', new_go: 'Založiť náš papier', new_have: 'Už jeden mám', ask_title: 'Pozvi svoju polovičku', ask_sub: 'Pošli tento odkaz. Funguje na každom mobile aj počítači.', ask_send: 'Poslať odkaz', ask_keep: 'Tento papier žije v tomto prehliadači. Nižšie si ulož osobný odkaz, aby si oň neprišiel.', ask_text: 'Pridaj sa k nášmu papieru v Together 💛',
       title_n: 'Kresba pre teba od {n}', title: 'Kresba pre teba',
@@ -282,7 +282,7 @@
     },
     cs: {
       signin: 'Přihlásit se', devices: 'Moje zařízení',
-      more: 'Rostlina, výzva a nastavení',
+      more: 'Hlasovky, překvapení a další',
       extras: 'Naše drobnosti',
       new_title: 'Váš papír pro dva', new_sub: 'Kreslete, posílejte fotky a nálady. Založ ho tady a druhé polovičce pošli odkaz.', new_name: 'Tvoje jméno', new_go: 'Založit náš papír', new_have: 'Už jeden mám', ask_title: 'Pozvi svou polovičku', ask_sub: 'Pošli tento odkaz. Funguje na každém mobilu i počítači.', ask_send: 'Poslat odkaz', ask_keep: 'Tento papír žije v tomto prohlížeči. Níže si ulož osobní odkaz, ať o něj nepřijdeš.', ask_text: 'Přidej se k našemu papíru v Together 💛',
       title_n: 'Kresba pro tebe od {n}', title: 'Kresba pro tebe',
@@ -313,7 +313,7 @@
     },
     de: {
       signin: 'Anmelden', devices: 'Meine Geräte',
-      more: 'Pflanze, Aufgabe und Einstellungen',
+      more: 'Sprachnachrichten, Überraschungen und mehr',
       extras: 'Unsere Kleinigkeiten',
       new_title: 'Euer Blatt für zwei', new_sub: 'Malt, schickt Fotos und Stimmungen. Leg es hier an und schick deinem Schatz den Link.', new_name: 'Dein Name', new_go: 'Unser Blatt anlegen', new_have: 'Ich habe schon eins', ask_title: 'Lade deinen Schatz ein', ask_sub: 'Schick diesen Link. Er geht auf jedem Handy und Computer.', ask_send: 'Link senden', ask_keep: 'Dieses Blatt lebt in diesem Browser. Sichere unten deinen persönlichen Link, damit du es nicht verlierst.', ask_text: 'Komm auf unser Blatt in Together 💛',
       title_n: '{n} hat dir etwas gemalt', title: 'Jemand hat dir etwas gemalt',
@@ -344,7 +344,7 @@
     },
     es: {
       signin: 'Iniciar sesión', devices: 'Mis dispositivos',
-      more: 'Planta, reto y ajustes',
+      more: 'Audios, sorpresas y más',
       extras: 'Nuestras cositas',
       new_title: 'Vuestro papel para dos', new_sub: 'Dibujad, enviad fotos y ánimos. Créalo aquí y envía el enlace a tu pareja.', new_name: 'Tu nombre', new_go: 'Crear nuestro papel', new_have: 'Ya tengo uno', ask_title: 'Invita a tu pareja', ask_sub: 'Envíale este enlace. Funciona en cualquier móvil y ordenador.', ask_send: 'Enviar el enlace', ask_keep: 'Este papel vive en este navegador. Guarda abajo tu enlace personal para no perderlo.', ask_text: 'Únete a nuestro papel en Together 💛',
       title_n: '{n} te ha dibujado algo', title: 'Alguien te ha dibujado algo',
@@ -893,6 +893,10 @@
         rpc: function (name, args) { args.p_code = me.code; return rpc(name, args, me.secret); },
         name: function (d) { return members[d] || me.partner || '❤'; },
         changed: function () { busyAt = Date.now(); infoVersion = -1; sync(); },
+        photo: function (query, body) {
+          return fetch(SUPA + '/functions/v1/paper-photo?' + query + '&code=' + me.code + '&device=' + me.device, { method: 'POST', headers: { apikey: KEY, 'x-device-secret': me.secret, 'Content-Type': 'image/jpeg' }, body: body || new Blob([]) })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r; });
+        },
         forget: function () {
           return fetch(SUPA + '/functions/v1/paper-forget', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: me.code, device: me.device, secret: me.secret }) })
             .then(function (r) { if (!r.ok) throw new Error('forget ' + r.status); });
