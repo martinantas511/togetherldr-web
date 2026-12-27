@@ -191,6 +191,7 @@
         <button class="tool" data-t="send"></button>
       </form>
       <button class="btn alt" id="extras_open" data-t="extras"></button>
+      <button class="btn alt" id="more_open" data-t="more"></button>
       <button class="btn alt" id="diary_open" data-t="diary"></button>
       <button class="link hidden" id="push_off" data-t="push_off"></button>
       <button class="link" id="devices_open" data-t="devices"></button>
@@ -200,6 +201,7 @@
   </section>
   <section id="diary" class="hidden"></section>
   <section id="extras" class="hidden"></section>
+  <section id="more" class="hidden"></section>
   <section id="account" class="hidden"></section>
 </main>
 <div class="toast" id="toast"></div>
@@ -211,11 +213,14 @@
   var PKG = 'com.martinantas.together';
   var INKS = [0xFF2B2B2E, 0xFFE5484D, 0xFFF06FA8, 0xFFE6935C, 0xFFF2C14E, 0xFF22A55E, 0xFF3B82F6, 0xFF8B5CF6].map(function (c) { return c | 0; });
   var PEN_W = 0.012;
+  // What the next touch draws (j/tools.js): a tool, or a sticker; i is thin, medium or thick.
+  var pen = { t: '', s: '', i: 1 }, PEN_WIDTHS = [0.006, 0.012, 0.024], STICKER_SIZES = [0.08, 0.12, 0.18], replaying = null;
 
   // ---------- words ----------
   var T = {
     en: {
       signin: 'Sign in', devices: 'My devices',
+      more: 'Plant, challenge and settings',
       extras: 'Our little things',
       new_title: 'Your paper for two', new_sub: 'Draw, send photos and moods. Start it here and send the other one a link.', new_name: 'Your name', new_go: 'Create our paper', new_have: 'I already have one', ask_title: 'Invite your other half', ask_sub: 'Send them this link. It works on any phone and computer.', ask_send: 'Send the link', ask_keep: 'This paper lives in this browser. Save your personal link below, so you don\'t lose it.', ask_text: 'Join our paper on Together 💛',
       title_n: '{n} drew you something', title: 'Someone drew you something',
@@ -246,6 +251,7 @@
     },
     sk: {
       signin: 'Prihlásiť sa', devices: 'Moje zariadenia',
+      more: 'Rastlina, výzva a nastavenia',
       extras: 'Naše drobnosti',
       new_title: 'Váš papier pre dvoch', new_sub: 'Kreslite, posielajte fotky a nálady. Založ ho tu a druhej polovičke pošli odkaz.', new_name: 'Tvoje meno', new_go: 'Založiť náš papier', new_have: 'Už jeden mám', ask_title: 'Pozvi svoju polovičku', ask_sub: 'Pošli tento odkaz. Funguje na každom mobile aj počítači.', ask_send: 'Poslať odkaz', ask_keep: 'Tento papier žije v tomto prehliadači. Nižšie si ulož osobný odkaz, aby si oň neprišiel.', ask_text: 'Pridaj sa k nášmu papieru v Together 💛',
       title_n: 'Kresba pre teba od {n}', title: 'Kresba pre teba',
@@ -276,6 +282,7 @@
     },
     cs: {
       signin: 'Přihlásit se', devices: 'Moje zařízení',
+      more: 'Rostlina, výzva a nastavení',
       extras: 'Naše drobnosti',
       new_title: 'Váš papír pro dva', new_sub: 'Kreslete, posílejte fotky a nálady. Založ ho tady a druhé polovičce pošli odkaz.', new_name: 'Tvoje jméno', new_go: 'Založit náš papír', new_have: 'Už jeden mám', ask_title: 'Pozvi svou polovičku', ask_sub: 'Pošli tento odkaz. Funguje na každém mobilu i počítači.', ask_send: 'Poslat odkaz', ask_keep: 'Tento papír žije v tomto prohlížeči. Níže si ulož osobní odkaz, ať o něj nepřijdeš.', ask_text: 'Přidej se k našemu papíru v Together 💛',
       title_n: 'Kresba pro tebe od {n}', title: 'Kresba pro tebe',
@@ -306,6 +313,7 @@
     },
     de: {
       signin: 'Anmelden', devices: 'Meine Geräte',
+      more: 'Pflanze, Aufgabe und Einstellungen',
       extras: 'Unsere Kleinigkeiten',
       new_title: 'Euer Blatt für zwei', new_sub: 'Malt, schickt Fotos und Stimmungen. Leg es hier an und schick deinem Schatz den Link.', new_name: 'Dein Name', new_go: 'Unser Blatt anlegen', new_have: 'Ich habe schon eins', ask_title: 'Lade deinen Schatz ein', ask_sub: 'Schick diesen Link. Er geht auf jedem Handy und Computer.', ask_send: 'Link senden', ask_keep: 'Dieses Blatt lebt in diesem Browser. Sichere unten deinen persönlichen Link, damit du es nicht verlierst.', ask_text: 'Komm auf unser Blatt in Together 💛',
       title_n: '{n} hat dir etwas gemalt', title: 'Jemand hat dir etwas gemalt',
@@ -336,6 +344,7 @@
     },
     es: {
       signin: 'Iniciar sesión', devices: 'Mis dispositivos',
+      more: 'Planta, reto y ajustes',
       extras: 'Nuestras cositas',
       new_title: 'Vuestro papel para dos', new_sub: 'Dibujad, enviad fotos y ánimos. Créalo aquí y envía el enlace a tu pareja.', new_name: 'Tu nombre', new_go: 'Crear nuestro papel', new_have: 'Ya tengo uno', ask_title: 'Invita a tu pareja', ask_sub: 'Envíale este enlace. Funciona en cualquier móvil y ordenador.', ask_send: 'Enviar el enlace', ask_keep: 'Este papel vive en este navegador. Guarda abajo tu enlace personal para no perderlo.', ask_text: 'Únete a nuestro papel en Together 💛',
       title_n: '{n} te ha dibujado algo', title: 'Alguien te ha dibujado algo',
@@ -528,7 +537,7 @@
       for (var y = step / 2; y < cv.height; y += step) for (var x = step / 2; x < cv.width; x += step) { ctx.beginPath(); ctx.arc(x, y, 1.1 * d, 0, 7); ctx.fill(); }
     }
     lctx.clearRect(0, 0, layer.width, layer.height);
-    theirs.concat(mine, current ? [current] : []).forEach(function (s) { drawOne(lctx, s, a); });
+    (replaying || theirs.concat(mine, current ? [current] : [])).forEach(function (s) { drawOne(lctx, s, a); });
     ctx.drawImage(layer, 0, 0);
   }
   var pending = false;
@@ -542,11 +551,13 @@
   cv.addEventListener('pointerdown', function (e) {
     if (!drawing) return;
     cv.setPointerCapture(e.pointerId);
-    var p = pointAt(e); current = { c: ink, w: PEN_W, p: [p[0], p[1]] };
+    var p = pointAt(e); replaying = null;
+    current = { c: ink, w: pen.s ? STICKER_SIZES[pen.i] : PEN_WIDTHS[pen.i], p: [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000] };
+    if (pen.s || pen.t) current.t = pen.s ? 's:' + pen.s : pen.t;
     $('hint').style.opacity = 0; redraw();
   });
   cv.addEventListener('pointermove', function (e) {
-    if (!current) return;
+    if (!current || (current.t || '').indexOf('s:') === 0) return;   // a sticker is stamped where it was put
     var p = pointAt(e), q = current.p, lx = q[q.length - 2], ly = q[q.length - 1];
     if (Math.hypot(p[0] - lx, p[1] - ly) > 0.004) { q.push(Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000); redraw(); }
   });
@@ -567,6 +578,23 @@
       b.onclick = function () { ink = c; box.querySelectorAll('.ink').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); };
       box.appendChild(b);
     });
+  }
+  /** The page draws itself again, stroke by stroke. */
+  function replay() {
+    var all = theirs.slice(), total = all.reduce(function (n, s) { return n + s.p.length / 2; }, 0), from = performance.now();
+    var time = Math.min(9000, Math.max(2000, total * 15)), run = replaying = [];
+    (function step(now) {
+      if (replaying !== run) return;   // a finger on the paper, or another replay
+      var left = Math.max(0, now - from) / time * total;
+      run.length = 0;
+      for (var i = 0; i < all.length && left > 0; i++) {
+        var s = all[i], n = s.p.length / 2;
+        run.push(left >= n ? s : { c: s.c, w: s.w, t: s.t, p: s.p.slice(0, Math.max(1, Math.floor(left)) * 2) });
+        left -= n;
+      }
+      if (now - from >= time) replaying = null; else requestAnimationFrame(step);
+      redraw();
+    })(from);
   }
   function flyHeart(el) {
     var r = el.getBoundingClientRect(), h = document.createElement('div');
@@ -761,6 +789,15 @@
     $('title').textContent = t('live_title', me.partner);
     $('sub').textContent = t('live_sub');
     theirs = []; mine = []; ids = []; me.gen = -1; me.since = 0;
+    script('/j/tools.js').then(function () {
+      if (!me) return;
+      window.togetherTools.start({
+        box: $('tools'), pen: pen, lang: T[lang] ? lang : 'en', toast: toast, replay: replay,
+        rpc: function (name, args) { args.p_code = me.code; return rpc(name, args, me.secret); },
+        addInks: function (more) { INKS = INKS.concat(more); $('inks').textContent = ''; buildInks(); },
+        changed: function () { busyAt = Date.now(); sync(); }
+      });
+    }).catch(function () {});
     // Every 4 s while something happens, every 12 s after a quiet minute, not at all while the diary is up.
     resize(); sync();
     var tick = 0;
@@ -780,6 +817,7 @@
       if (!res) return;
       infoVersion = version; lastInfo = res;
       if (window.togetherExtras && !$('extras').classList.contains('hidden')) window.togetherExtras.update(res);
+      if (window.togetherMore && !$('more').classList.contains('hidden')) window.togetherMore.update(res);
       var all = res.members || [], mineNow = all.filter(function (m) { return m.d === me.device; })[0];
       var others = all.filter(function (m) { return m.d !== me.device; });
       all.forEach(function (m) { members[m.d] = (m.n || '').trim(); });
@@ -843,6 +881,26 @@
         close: function () { show('extras', false); show('paperbox', true); resize(); window.scrollTo(0, scrolled); }
       });
     }).catch(function () { extrasReady = null; toast(t('offline')); });
+  };
+
+  var moreReady = null;
+  $('more_open').onclick = function () {
+    moreReady = moreReady || script('/j/more.js');
+    moreReady.then(function () {
+      scrolled = window.scrollY; show('paperbox', false); show('more', true); window.scrollTo(0, 0);
+      window.togetherMore.open({
+        box: $('more'), me: me, lang: T[lang] ? lang : 'en', info: lastInfo, toast: toast, tell: tell,
+        rpc: function (name, args) { args.p_code = me.code; return rpc(name, args, me.secret); },
+        name: function (d) { return members[d] || me.partner || '❤'; },
+        changed: function () { busyAt = Date.now(); infoVersion = -1; sync(); },
+        forget: function () {
+          return fetch(SUPA + '/functions/v1/paper-forget', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: me.code, device: me.device, secret: me.secret }) })
+            .then(function (r) { if (!r.ok) throw new Error('forget ' + r.status); });
+        },
+        left: function () { onLive = false; over(); },
+        close: function () { show('more', false); show('paperbox', true); resize(); window.scrollTo(0, scrolled); }
+      });
+    }).catch(function () { moreReady = null; toast(t('offline')); });
   };
 
   var diaryReady = null, scrolled = 0;
@@ -987,13 +1045,17 @@
   function moved() {
     rpc('paper_moved', { p_code: me.code, p_device: me.device, p_secret: me.secret }, me.secret).then(function (code) {
       if (code && code !== me.code) { me.code = code; me.gen = -1; me.since = 0; save(); sync(); return; }
-      document.querySelector('main').classList.remove('live'); store(LIVE, null); store('together_push', null); if (window.caches) caches.delete('together-diary'); bgImage = null; toast(t('gone')); show('paperbox', false); show('bad', true); onLive = false; me = null;
+      over(); toast(t('gone'));
     }).catch(function () {});
+  }
+  /** This browser is no longer on the paper: nothing of it stays here. */
+  function over() {
+    document.querySelector('main').classList.remove('live'); store(LIVE, null); store('together_push', null); if (window.caches) caches.delete('together-diary'); bgImage = null; show('paperbox', false); show('more', false); show('bad', true); onLive = false; me = null;
   }
   onStroke = function (s) {
     if (!onLive) return;
     busyAt = Date.now();
-    rpc('paper_add_stroke', { p_code: me.code, p_author: me.device, p_data: { c: s.c, w: s.w, p: s.p } }, me.secret).then(function (id) {
+    rpc('paper_add_stroke', { p_code: me.code, p_author: me.device, p_data: { c: s.c, w: s.w, p: s.p, t: s.t } }, me.secret).then(function (id) {
       s._id = id; fn({ action: 'push', code: me.code, device: me.device, secret: me.secret, kind: 'stroke' }).catch(function () {});
       sync();
     }).catch(function () { toast(t('offline')); mine.splice(mine.indexOf(s), 1); redraw(); });
