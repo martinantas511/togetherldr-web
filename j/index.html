@@ -98,6 +98,7 @@
     <input id="new_name" maxlength="40" autocomplete="given-name" data-ph="new_name">
     <button class="btn" id="new_go" data-t="new_go"></button>
     <button class="link" id="new_have" data-t="new_have"></button>
+    <button class="link" id="new_signin" data-t="signin"></button>
   </section>
 
   <!-- Opened from the home screen without the paper: the personal link brings it back. -->
@@ -106,6 +107,7 @@
     <p data-t="lost_sub"></p>
     <input id="lost_key" autocomplete="off" autocapitalize="off" spellcheck="false" data-ph="lost_ph">
     <button class="btn" id="lost_go" data-t="lost_go"></button>
+    <button class="link" id="lost_signin" data-t="signin"></button>
   </section>
 
   <!-- Instagram, Facebook…: their own browser forgets everything, so join in Safari. -->
@@ -191,12 +193,14 @@
       <button class="btn alt" id="extras_open" data-t="extras"></button>
       <button class="btn alt" id="diary_open" data-t="diary"></button>
       <button class="link hidden" id="push_off" data-t="push_off"></button>
+      <button class="link" id="devices_open" data-t="devices"></button>
       <button class="link" id="save_link" data-t="save_link"></button>
     </div>
     <a class="note" id="have" href="#" style="display:block;color:var(--muted)" data-t="have"></a>
   </section>
   <section id="diary" class="hidden"></section>
   <section id="extras" class="hidden"></section>
+  <section id="account" class="hidden"></section>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -211,6 +215,7 @@
   // ---------- words ----------
   var T = {
     en: {
+      signin: 'Sign in', devices: 'My devices',
       extras: 'Our little things',
       new_title: 'Your paper for two', new_sub: 'Draw, send photos and moods. Start it here and send the other one a link.', new_name: 'Your name', new_go: 'Create our paper', new_have: 'I already have one', ask_title: 'Invite your other half', ask_sub: 'Send them this link. It works on any phone and computer.', ask_send: 'Send the link', ask_keep: 'This paper lives in this browser. Save your personal link below, so you don\'t lose it.', ask_text: 'Join our paper on Together 💛',
       title_n: '{n} drew you something', title: 'Someone drew you something',
@@ -240,6 +245,7 @@
       inapp_title: 'Open this in Safari', inapp_sub: 'Here, inside another app, the paper wouldn\'t stay with you. Copy the link and open it in Safari.', copy: 'Copy the link', copied: 'Copied'
     },
     sk: {
+      signin: 'Prihlásiť sa', devices: 'Moje zariadenia',
       extras: 'Naše drobnosti',
       new_title: 'Váš papier pre dvoch', new_sub: 'Kreslite, posielajte fotky a nálady. Založ ho tu a druhej polovičke pošli odkaz.', new_name: 'Tvoje meno', new_go: 'Založiť náš papier', new_have: 'Už jeden mám', ask_title: 'Pozvi svoju polovičku', ask_sub: 'Pošli tento odkaz. Funguje na každom mobile aj počítači.', ask_send: 'Poslať odkaz', ask_keep: 'Tento papier žije v tomto prehliadači. Nižšie si ulož osobný odkaz, aby si oň neprišiel.', ask_text: 'Pridaj sa k nášmu papieru v Together 💛',
       title_n: 'Kresba pre teba od {n}', title: 'Kresba pre teba',
@@ -269,6 +275,7 @@
       inapp_title: 'Otvor to v Safari', inapp_sub: 'Tu, vnútri inej appky, by ti papier neostal. Skopíruj odkaz a otvor ho v Safari.', copy: 'Skopírovať odkaz', copied: 'Skopírované'
     },
     cs: {
+      signin: 'Přihlásit se', devices: 'Moje zařízení',
       extras: 'Naše drobnosti',
       new_title: 'Váš papír pro dva', new_sub: 'Kreslete, posílejte fotky a nálady. Založ ho tady a druhé polovičce pošli odkaz.', new_name: 'Tvoje jméno', new_go: 'Založit náš papír', new_have: 'Už jeden mám', ask_title: 'Pozvi svou polovičku', ask_sub: 'Pošli tento odkaz. Funguje na každém mobilu i počítači.', ask_send: 'Poslat odkaz', ask_keep: 'Tento papír žije v tomto prohlížeči. Níže si ulož osobní odkaz, ať o něj nepřijdeš.', ask_text: 'Přidej se k našemu papíru v Together 💛',
       title_n: 'Kresba pro tebe od {n}', title: 'Kresba pro tebe',
@@ -298,6 +305,7 @@
       inapp_title: 'Otevři to v Safari', inapp_sub: 'Tady, uvnitř jiné aplikace, by ti papír nezůstal. Zkopíruj odkaz a otevři ho v Safari.', copy: 'Zkopírovat odkaz', copied: 'Zkopírováno'
     },
     de: {
+      signin: 'Anmelden', devices: 'Meine Geräte',
       extras: 'Unsere Kleinigkeiten',
       new_title: 'Euer Blatt für zwei', new_sub: 'Malt, schickt Fotos und Stimmungen. Leg es hier an und schick deinem Schatz den Link.', new_name: 'Dein Name', new_go: 'Unser Blatt anlegen', new_have: 'Ich habe schon eins', ask_title: 'Lade deinen Schatz ein', ask_sub: 'Schick diesen Link. Er geht auf jedem Handy und Computer.', ask_send: 'Link senden', ask_keep: 'Dieses Blatt lebt in diesem Browser. Sichere unten deinen persönlichen Link, damit du es nicht verlierst.', ask_text: 'Komm auf unser Blatt in Together 💛',
       title_n: '{n} hat dir etwas gemalt', title: 'Jemand hat dir etwas gemalt',
@@ -327,6 +335,7 @@
       inapp_title: 'Öffne das in Safari', inapp_sub: 'Hier, in einer anderen App, würde dir das Blatt nicht bleiben. Kopiere den Link und öffne ihn in Safari.', copy: 'Link kopieren', copied: 'Kopiert'
     },
     es: {
+      signin: 'Iniciar sesión', devices: 'Mis dispositivos',
       extras: 'Nuestras cositas',
       new_title: 'Vuestro papel para dos', new_sub: 'Dibujad, enviad fotos y ánimos. Créalo aquí y envía el enlace a tu pareja.', new_name: 'Tu nombre', new_go: 'Crear nuestro papel', new_have: 'Ya tengo uno', ask_title: 'Invita a tu pareja', ask_sub: 'Envíale este enlace. Funciona en cualquier móvil y ordenador.', ask_send: 'Enviar el enlace', ask_keep: 'Este papel vive en este navegador. Guarda abajo tu enlace personal para no perderlo.', ask_text: 'Únete a nuestro papel en Together 💛',
       title_n: '{n} te ha dibujado algo', title: 'Alguien te ha dibujado algo',
@@ -617,12 +626,43 @@
     show('bad_open', true);
   } else { show('have', false); }
 
+  // ---------- signing in on any device (its own file, fetched only when asked) ----------
+  var accountReady = null, backTo = 'create';
+  function withAccount(then) {
+    accountReady = accountReady || script('/j/account.js');
+    return accountReady.then(function () {
+      window.togetherAccount.init({
+        box: $('account'), lang: T[lang] ? lang : 'en', supa: SUPA, key: KEY, live: live, toast: toast,
+        take: function (session) { store(LIVE, JSON.stringify(session)); store('together_push', null); if (window.caches) caches.delete('together-diary'); history.replaceState(null, '', location.pathname); location.reload(); },
+        close: function () {
+          show('account', false);
+          if (backTo === 'paper') { show('paperbox', true); resize(); } else show(backTo, true);
+        }
+      });
+      return then(window.togetherAccount);
+    }).catch(function () { accountReady = null; toast(t('offline')); });
+  }
+  function openAccount(from, what, arg) {
+    withAccount(function (a) { backTo = from; show('loading', false); show(from === 'paper' ? 'paperbox' : from, false); show('account', true); window.scrollTo(0, 0); a[what](arg); });
+  }
+  $('new_signin').onclick = function () { openAccount('create', 'signIn'); };
+  $('lost_signin').onclick = function () { openAccount('lost', 'signIn'); };
+  $('devices_open').onclick = function () { openAccount('paper', 'devices'); };
+
   function start() {
     buildInks();
     window.addEventListener('resize', resize);
     if (standalone) {
       try { if (!localStorage.getItem('together_home')) { store('together_home', '1'); fn({ action: 'home_screen' }).catch(function () {}); } } catch (e) {}
     }
+    // Back from Google, or a code carried in the address (a QR from the app).
+    if (/[?&](code|error_description)=/.test(location.search)) {
+      var back = location.search; history.replaceState(null, '', location.pathname + location.hash);
+      withAccount(function (a) { return a.returned(back); }).then(function () { if (live()) liveMode(); else openAccount('create', 'signIn'); });
+      return;
+    }
+    var linked = /^#link=([A-Za-z0-9-]{10,11})$/.exec(location.hash);
+    if (linked) { history.replaceState(null, '', location.pathname); openAccount('create', 'signIn', linked[1]); return; }
     if (personal) {
       take(personal);
       if (platform === 'ios' && !standalone && !inApp) return guide();   // the page to add to the home screen
@@ -706,6 +746,7 @@
     show('loading', false); show('bad', false); show('next', false); show('send', false); show('have', false); show('paperbox', true);
     document.querySelector('main').classList.add('live');
     show('us', true); buildMoods(); pushState();
+    show('save_link', /^web-[0-9a-f]{32}$/.test(me.device));
     script('/j/photos.js').then(function () {
       if (!me) return;
       window.togetherPhotos.start({
@@ -772,7 +813,7 @@
       $('moods').appendChild(b);
     });
   }
-  function tell(kind) { fn({ action: 'push', code: me.code, device: me.device, kind: kind }).catch(function () {}); }
+  function tell(kind) { fn({ action: 'push', code: me.code, device: me.device, secret: me.secret, kind: kind }).catch(function () {}); }
   $('noteform').addEventListener('submit', function (e) {
     e.preventDefault();
     var text = $('note').value.trim(); if (!text) return;
@@ -953,7 +994,7 @@
     if (!onLive) return;
     busyAt = Date.now();
     rpc('paper_add_stroke', { p_code: me.code, p_author: me.device, p_data: { c: s.c, w: s.w, p: s.p } }, me.secret).then(function (id) {
-      s._id = id; fn({ action: 'push', code: me.code, device: me.device, kind: 'stroke' }).catch(function () {});
+      s._id = id; fn({ action: 'push', code: me.code, device: me.device, secret: me.secret, kind: 'stroke' }).catch(function () {});
       sync();
     }).catch(function () { toast(t('offline')); mine.splice(mine.indexOf(s), 1); redraw(); });
   };
@@ -962,7 +1003,7 @@
   }
   function liveHeart() {
     rpc('paper_member_signal', { p_code: me.code, p_device: me.device, p_kind: 'nudge', p_value: '' }, me.secret).then(function () {
-      fn({ action: 'push', code: me.code, device: me.device, kind: 'nudge' }).catch(function () {});
+      fn({ action: 'push', code: me.code, device: me.device, secret: me.secret, kind: 'nudge' }).catch(function () {});
       toast(t('heart_sent'));
     }).catch(function () { toast(t('offline')); });
   }
