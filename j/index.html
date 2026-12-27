@@ -153,6 +153,7 @@
         <div class="who"><b id="their_name"></b><div class="face" id="their_mood"></div><div class="said" id="their_note"></div></div>
         <div class="who"><b data-t="you"></b><div class="face" id="my_mood"></div><div class="said" id="my_note"></div></div>
       </div>
+      <div id="photos"></div>
       <p class="label" data-t="mood_q"></p>
       <div class="moods" id="moods"></div>
       <label class="label" for="note" style="display:block" data-t="note_q"></label>
@@ -450,14 +451,34 @@
     if (s.t && s.t.indexOf('s:') === 0) { sticker(g, s.t.slice(2), a.x + s.p[0] * a.w, a.y + s.p[1] * a.h, s.w * a.w, s.c); return; }
     strokePath(g, s, a);
   }
+  var bgImage = null, bgSeen = 0;
+  /** The picture under the drawing is fetched only when its version changes. */
+  function backdrop(version) {
+    if (version === bgSeen) return;
+    bgSeen = version;
+    if (window.togetherPhotos) window.togetherPhotos.hasBackground(false);
+    if (!version) { bgImage = null; redraw(); return; }
+    rpc('paper_background', { p_code: me.code }, me.secret).then(function (data) {
+      if (bgSeen !== version) return;
+      if (!data) { bgImage = null; redraw(); return; }
+      var img = new Image();
+      img.onload = function () { if (bgSeen !== version) return; bgImage = img; redraw(); if (window.togetherPhotos) window.togetherPhotos.hasBackground(true); };
+      img.src = 'data:image/jpeg;base64,' + data;
+    }).catch(function () { bgSeen = 0; });
+  }
   function draw() {
     if (!cv.width || !cv.height) return;   // hidden (the guide is open)
     var a = area(), d = window.devicePixelRatio || 1;
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = 'rgba(216,208,194,.8)';
-    var step = a.w / 34;
-    for (var y = step / 2; y < cv.height; y += step) for (var x = step / 2; x < cv.width; x += step) { ctx.beginPath(); ctx.arc(x, y, 1.1 * d, 0, 7); ctx.fill(); }
+    if (bgImage) {   // the couple's picture under the drawing, filling the sheet
+      var k = Math.max(cv.width / bgImage.naturalWidth, cv.height / bgImage.naturalHeight), bw = bgImage.naturalWidth * k, bh = bgImage.naturalHeight * k;
+      ctx.drawImage(bgImage, (cv.width - bw) / 2, (cv.height - bh) / 2, bw, bh);
+    } else {
+      ctx.fillStyle = 'rgba(216,208,194,.8)';
+      var step = a.w / 34;
+      for (var y = step / 2; y < cv.height; y += step) for (var x = step / 2; x < cv.width; x += step) { ctx.beginPath(); ctx.arc(x, y, 1.1 * d, 0, 7); ctx.fill(); }
+    }
     lctx.clearRect(0, 0, layer.width, layer.height);
     theirs.concat(mine, current ? [current] : []).forEach(function (s) { drawOne(lctx, s, a); });
     ctx.drawImage(layer, 0, 0);
@@ -644,6 +665,17 @@
     me = live(); onLive = true; drawing = true;
     show('loading', false); show('bad', false); show('next', false); show('send', false); show('have', false); show('paperbox', true);
     show('us', true); buildMoods(); pushState();
+    script('/j/photos.js').then(function () {
+      if (!me) return;
+      window.togetherPhotos.start({
+        box: $('photos'), me: me, lang: T[lang] ? lang : 'en', supa: SUPA, key: KEY, toast: toast,
+        rpc: function (name, args) { return rpc(name, args, me.secret); },
+        name: function (d) { return members[d] || me.partner || '❤'; },
+        tell: tell,
+        changed: function () { busyAt = Date.now(); sync(); }
+      });
+      window.togetherPhotos.hasBackground(!!bgImage);
+    }).catch(function () {});
     $('title').textContent = t('live_title', me.partner);
     $('sub').textContent = t('live_sub');
     theirs = []; mine = []; ids = []; me.gen = -1; me.since = 0;
@@ -802,13 +834,16 @@
     if (!found) { toast(t('lost_bad')); return; }
     take(found); show('lost', false); liveMode();
   };
-  var syncing = false, busyAt = Date.now();
+  var syncing = false, busyAt = Date.now(), newest = 0;
   function sync() {
     if (syncing || !me) return; syncing = true;
     rpc('paper_sync', { p_code: me.code, p_since: me.since, p_generation: me.gen }, me.secret).then(function (res) {
       syncing = false;
       if (!res) return moved();
       if (res.mv !== infoVersion || (res.strokes || []).length) busyAt = Date.now();
+      backdrop(res.bg || 0);
+      if (window.togetherPhotos && (res.ph !== newest || res.mv !== infoVersion)) window.togetherPhotos.refresh();
+      newest = res.ph;
       if (res.mv !== infoVersion) info(res.mv);
       if (res.reset) { theirs = []; ids = []; }
       me.gen = res.generation;
@@ -822,7 +857,7 @@
   function moved() {
     rpc('paper_moved', { p_code: me.code, p_device: me.device, p_secret: me.secret }, me.secret).then(function (code) {
       if (code && code !== me.code) { me.code = code; me.gen = -1; me.since = 0; save(); sync(); return; }
-      store(LIVE, null); store('together_push', null); toast(t('gone')); show('paperbox', false); show('bad', true); onLive = false; me = null;
+      store(LIVE, null); store('together_push', null); if (window.caches) caches.delete('together-diary'); bgImage = null; toast(t('gone')); show('paperbox', false); show('bad', true); onLive = false; me = null;
     }).catch(function () {});
   }
   onStroke = function (s) {
