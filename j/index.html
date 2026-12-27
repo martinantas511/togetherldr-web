@@ -160,11 +160,13 @@
         <input id="note" maxlength="200" enterkeyhint="send" autocomplete="off" data-ph="note_ph">
         <button class="tool" data-t="send"></button>
       </form>
+      <button class="btn alt" id="diary_open" data-t="diary"></button>
       <button class="link hidden" id="push_off" data-t="push_off"></button>
       <button class="link" id="save_link" data-t="save_link"></button>
     </div>
     <a class="note" id="have" href="#" style="display:block;color:var(--muted)" data-t="have"></a>
   </section>
+  <section id="diary" class="hidden"></section>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -201,7 +203,7 @@
       guide_warn: 'This page now has your personal key in its address. Don\'t send it to anyone.', guide_back: 'Back to the paper',
       push_title: 'Get told when something arrives', push_sub: 'A new drawing, a note, a mood or a heart. Nothing else.', push_on: 'Turn on notifications', push_done: 'Notifications are on', push_off: 'Turn off notifications', push_offed: 'Notifications are off',
       push_denied: 'Notifications are blocked. Allow them in Settings ▸ Notifications ▸ Together.', push_denied_web: 'Notifications are blocked. Allow them in the browser\'s settings for this site.', push_old: 'Notifications need iOS 16.4 or newer.',
-      save_link: 'Save my personal link', link_text: 'My personal link to our paper (just for me)', link_copied: 'Copied. Keep it for yourself, it opens your paper.',
+      diary: 'Our diary', save_link: 'Save my personal link', link_text: 'My personal link to our paper (just for me)', link_copied: 'Copied. Keep it for yourself, it opens your paper.',
       lost_title: 'Let\'s find your paper', lost_sub: 'Open Together in Safari, tap “Save my personal link” and copy it. Then paste it here.', lost_ph: 'Personal link', lost_go: 'Open our paper', lost_bad: 'That\'s not a personal link',
       inapp_title: 'Open this in Safari', inapp_sub: 'Here, inside another app, the paper wouldn\'t stay with you. Copy the link and open it in Safari.', copy: 'Copy the link', copied: 'Copied'
     },
@@ -228,7 +230,7 @@
       guide_warn: 'V adrese tejto stránky je teraz tvoj osobný kľúč. Nikomu ju neposielaj.', guide_back: 'Späť na papier',
       push_title: 'Daj si vedieť, keď niečo príde', push_sub: 'Nová kresba, odkaz, nálada alebo srdce. Nič iné.', push_on: 'Zapnúť upozornenia', push_done: 'Upozornenia sú zapnuté', push_off: 'Vypnúť upozornenia', push_offed: 'Upozornenia sú vypnuté',
       push_denied: 'Upozornenia sú zablokované. Povoľ ich v Nastavenia ▸ Upozornenia ▸ Together.', push_denied_web: 'Upozornenia sú zablokované. Povoľ ich v nastaveniach prehliadača pre túto stránku.', push_old: 'Upozornenia potrebujú iOS 16.4 alebo novší.',
-      save_link: 'Uložiť môj osobný odkaz', link_text: 'Môj osobný odkaz na náš papier (len pre mňa)', link_copied: 'Skopírované. Nechaj si ho pre seba, otvára váš papier.',
+      diary: 'Náš denník', save_link: 'Uložiť môj osobný odkaz', link_text: 'Môj osobný odkaz na náš papier (len pre mňa)', link_copied: 'Skopírované. Nechaj si ho pre seba, otvára váš papier.',
       lost_title: 'Nájdime váš papier', lost_sub: 'Otvor Together v Safari, ťukni na „Uložiť môj osobný odkaz“ a skopíruj ho. Potom ho vlož sem.', lost_ph: 'Osobný odkaz', lost_go: 'Otvoriť náš papier', lost_bad: 'Toto nie je osobný odkaz',
       inapp_title: 'Otvor to v Safari', inapp_sub: 'Tu, vnútri inej appky, by ti papier neostal. Skopíruj odkaz a otvor ho v Safari.', copy: 'Skopírovať odkaz', copied: 'Skopírované'
     },
@@ -255,7 +257,7 @@
       guide_warn: 'V adrese téhle stránky je teď tvůj osobní klíč. Nikomu ji neposílej.', guide_back: 'Zpět na papír',
       push_title: 'Dej si vědět, když něco přijde', push_sub: 'Nová kresba, vzkaz, nálada nebo srdce. Nic jiného.', push_on: 'Zapnout oznámení', push_done: 'Oznámení jsou zapnutá', push_off: 'Vypnout oznámení', push_offed: 'Oznámení jsou vypnutá',
       push_denied: 'Oznámení jsou zablokovaná. Povol je v Nastavení ▸ Oznámení ▸ Together.', push_denied_web: 'Oznámení jsou zablokovaná. Povol je v nastavení prohlížeče pro tuhle stránku.', push_old: 'Oznámení potřebují iOS 16.4 nebo novější.',
-      save_link: 'Uložit můj osobní odkaz', link_text: 'Můj osobní odkaz na náš papír (jen pro mě)', link_copied: 'Zkopírováno. Nech si ho pro sebe, otevírá váš papír.',
+      diary: 'Náš deník', save_link: 'Uložit můj osobní odkaz', link_text: 'Můj osobní odkaz na náš papír (jen pro mě)', link_copied: 'Zkopírováno. Nech si ho pro sebe, otevírá váš papír.',
       lost_title: 'Najděme váš papír', lost_sub: 'Otevři Together v Safari, klepni na „Uložit můj osobní odkaz“ a zkopíruj ho. Pak ho vlož sem.', lost_ph: 'Osobní odkaz', lost_go: 'Otevřít náš papír', lost_bad: 'Tohle není osobní odkaz',
       inapp_title: 'Otevři to v Safari', inapp_sub: 'Tady, uvnitř jiné aplikace, by ti papír nezůstal. Zkopíruj odkaz a otevři ho v Safari.', copy: 'Zkopírovat odkaz', copied: 'Zkopírováno'
     },
@@ -282,7 +284,7 @@
       guide_warn: 'In der Adresse dieser Seite steht jetzt dein persönlicher Schlüssel. Schick sie niemandem.', guide_back: 'Zurück zum Blatt',
       push_title: 'Erfahre, wenn etwas ankommt', push_sub: 'Eine neue Zeichnung, eine Notiz, eine Stimmung oder ein Herz. Sonst nichts.', push_on: 'Mitteilungen einschalten', push_done: 'Mitteilungen sind an', push_off: 'Mitteilungen ausschalten', push_offed: 'Mitteilungen sind aus',
       push_denied: 'Mitteilungen sind blockiert. Erlaube sie unter Einstellungen ▸ Mitteilungen ▸ Together.', push_denied_web: 'Mitteilungen sind blockiert. Erlaube sie in den Browser-Einstellungen für diese Seite.', push_old: 'Mitteilungen brauchen iOS 16.4 oder neuer.',
-      save_link: 'Meinen persönlichen Link sichern', link_text: 'Mein persönlicher Link zu unserem Blatt (nur für mich)', link_copied: 'Kopiert. Behalte ihn für dich, er öffnet euer Blatt.',
+      diary: 'Unser Tagebuch', save_link: 'Meinen persönlichen Link sichern', link_text: 'Mein persönlicher Link zu unserem Blatt (nur für mich)', link_copied: 'Kopiert. Behalte ihn für dich, er öffnet euer Blatt.',
       lost_title: 'Finden wir euer Blatt', lost_sub: 'Öffne Together in Safari, tippe auf „Meinen persönlichen Link sichern“ und kopiere ihn. Füge ihn dann hier ein.', lost_ph: 'Persönlicher Link', lost_go: 'Unser Blatt öffnen', lost_bad: 'Das ist kein persönlicher Link',
       inapp_title: 'Öffne das in Safari', inapp_sub: 'Hier, in einer anderen App, würde dir das Blatt nicht bleiben. Kopiere den Link und öffne ihn in Safari.', copy: 'Link kopieren', copied: 'Kopiert'
     },
@@ -309,7 +311,7 @@
       guide_warn: 'La dirección de esta página lleva ahora tu clave personal. No se la mandes a nadie.', guide_back: 'Volver al papel',
       push_title: 'Entérate cuando llegue algo', push_sub: 'Un dibujo, una nota, un estado o un corazón. Nada más.', push_on: 'Activar notificaciones', push_done: 'Notificaciones activadas', push_off: 'Desactivar notificaciones', push_offed: 'Notificaciones desactivadas',
       push_denied: 'Las notificaciones están bloqueadas. Permítelas en Ajustes ▸ Notificaciones ▸ Together.', push_denied_web: 'Las notificaciones están bloqueadas. Permítelas en los ajustes del navegador para este sitio.', push_old: 'Las notificaciones necesitan iOS 16.4 o posterior.',
-      save_link: 'Guardar mi enlace personal', link_text: 'Mi enlace personal a nuestro papel (solo para mí)', link_copied: 'Copiado. Guárdalo para ti, abre vuestro papel.',
+      diary: 'Nuestro diario', save_link: 'Guardar mi enlace personal', link_text: 'Mi enlace personal a nuestro papel (solo para mí)', link_copied: 'Copiado. Guárdalo para ti, abre vuestro papel.',
       lost_title: 'Busquemos vuestro papel', lost_sub: 'Abre Together en Safari, toca «Guardar mi enlace personal» y cópialo. Luego pégalo aquí.', lost_ph: 'Enlace personal', lost_go: 'Abrir nuestro papel', lost_bad: 'Eso no es un enlace personal',
       inapp_title: 'Ábrelo en Safari', inapp_sub: 'Aquí, dentro de otra app, el papel no se quedaría contigo. Copia el enlace y ábrelo en Safari.', copy: 'Copiar el enlace', copied: 'Copiado'
     }
@@ -645,7 +647,10 @@
     $('title').textContent = t('live_title', me.partner);
     $('sub').textContent = t('live_sub');
     theirs = []; mine = []; ids = []; me.gen = -1; me.since = 0;
-    resize(); sync(); setInterval(function () { if (!document.hidden) sync(); }, 4000);
+    // Every 4 s while something happens, every 12 s after a quiet minute, not at all while the diary is up.
+    resize(); sync();
+    var tick = 0;
+    setInterval(function () { tick++; if (!document.hidden && $('diary').classList.contains('hidden') && (Date.now() - busyAt < 60000 || tick % 3 === 0)) sync(); }, 4000);
     setInterval(function () { if (!document.hidden) seen(true); }, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); pushState(); } seen(!document.hidden); });
     window.addEventListener('pagehide', function () { seen(false); });
@@ -653,7 +658,7 @@
 
   // ---------- mood, note and heart (the same fields the app shows) ----------
   var MOODS = ['😊', '😍', '🥰', '😴', '😢', '😤', '🤒', '🥳', '😌', '💩', '🤯', '😎', '🫠'];
-  var infoVersion = -1;
+  var infoVersion = -1, members = {};
   function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function moodOf(m) { return m && m.m && m.t >= today() ? m.m : ''; }   // yesterday's mood is gone, like in the app
   function info(version) {
@@ -662,6 +667,7 @@
       infoVersion = version;
       var all = res.members || [], mineNow = all.filter(function (m) { return m.d === me.device; })[0];
       var others = all.filter(function (m) { return m.d !== me.device; });
+      all.forEach(function (m) { members[m.d] = (m.n || '').trim(); });
       // Three on a paper (an old browser stays a member): the one who did something last.
       var fresh = function (m) { return Math.max(m.t || 0, m.nt || 0, m.nu || 0); };
       var other = others.sort(function (a, b) { return fresh(b) - fresh(a); })[0];
@@ -700,6 +706,29 @@
       $('note').value = ''; $('note').blur(); $('my_note').textContent = text; tell('note'); toast(t('note_sent'));
     }).catch(function () { toast(t('offline')); });   // the text stays in the box
   });
+
+  // ---------- our diary and the film of a month (their own files, fetched on the first tap) ----------
+  function script(src) {
+    return new Promise(function (done, fail) {
+      var s = document.createElement('script'); s.src = src; s.onload = done;
+      s.onerror = function () { s.remove(); fail(); }; document.head.appendChild(s);
+    });
+  }
+  var diaryReady = null, scrolled = 0;
+  $('diary_open').onclick = function () {
+    diaryReady = diaryReady || script('/j/diary.js').then(function () { return script('/j/film.js'); });
+    diaryReady.then(function () {
+      scrolled = window.scrollY; show('paperbox', false); show('diary', true); window.scrollTo(0, 0);
+      window.togetherDiary.open({
+        box: $('diary'), me: me, lang: T[lang] ? lang : 'en', supa: SUPA, drawOne: drawOne, toast: toast,
+        rpc: function (name, args) { return rpc(name, args, me.secret); },
+        name: function (d) { return members[d] || me.partner || '❤'; },
+        names: function () { return [members[me.device]].concat(Object.keys(members).filter(function (d) { return d !== me.device; }).map(function (d) { return members[d]; })).filter(Boolean).join(' & '); },
+        strokes: function () { return theirs.slice(); },
+        close: function () { show('diary', false); show('paperbox', true); resize(); window.scrollTo(0, scrolled); }
+      });
+    }).catch(function () { diaryReady = null; toast(t('offline')); });
+  };
 
   // ---------- notifications ----------
   var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -773,12 +802,13 @@
     if (!found) { toast(t('lost_bad')); return; }
     take(found); show('lost', false); liveMode();
   };
-  var syncing = false;
+  var syncing = false, busyAt = Date.now();
   function sync() {
     if (syncing || !me) return; syncing = true;
     rpc('paper_sync', { p_code: me.code, p_since: me.since, p_generation: me.gen }, me.secret).then(function (res) {
       syncing = false;
       if (!res) return moved();
+      if (res.mv !== infoVersion || (res.strokes || []).length) busyAt = Date.now();
       if (res.mv !== infoVersion) info(res.mv);
       if (res.reset) { theirs = []; ids = []; }
       me.gen = res.generation;
@@ -797,6 +827,7 @@
   }
   onStroke = function (s) {
     if (!onLive) return;
+    busyAt = Date.now();
     rpc('paper_add_stroke', { p_code: me.code, p_author: me.device, p_data: { c: s.c, w: s.w, p: s.p } }, me.secret).then(function (id) {
       s._id = id; fn({ action: 'push', code: me.code, device: me.device, kind: 'stroke' }).catch(function () {});
       sync();
