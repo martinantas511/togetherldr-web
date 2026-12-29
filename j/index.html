@@ -64,6 +64,10 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--on-ink);
            padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; }
   .toast.on { opacity: 1; }
+  .halfpaper { aspect-ratio: 1; }
+  .halfpaper canvas { touch-action: none; }
+  .halfhide { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 14px; font-size: 14px; color: #6f665c; pointer-events: none; }
+  .halffilm { display: block; width: 100%; border-radius: 22px; margin: 0 0 14px; }
   .hidden { display: none !important; }
   /* A computer: the paper on the left, the rest beside it. */
   @media (min-width: 900px) {
@@ -132,9 +136,12 @@
     <button class="btn alt" id="guide_back" data-t="guide_back"></button>
   </section>
 
+  <section id="halves" class="hidden"></section>
+
   <section id="paperbox" class="hidden">
     <h1 id="title"></h1>
     <p id="sub"></p>
+    <button class="btn hidden" id="half_open" style="margin-bottom:14px"></button>
       <div class="card hidden" id="next_android">
         <h2 data-t="next_title"></h2>
         <p data-t="next_sub"></p>
@@ -717,10 +724,93 @@
       $('title').textContent = theirs.length ? t('title', partner) : t('title_empty', partner);
       $('sub').textContent = t('sub');
       $('web_sub').textContent = t('web_sub', partner);
-      show('paperbox', true); drawing = true; resize();
+      drawing = true;
+      if (res.half) return guestHalf(res.half).catch(function () { show('halves', false); toPaper(); });
+      toPaper();
+    }).catch(function () { $('loading').querySelector('h1').textContent = t('offline'); });
+    function toPaper() {
+      show('paperbox', true); resize();
       // Android: Google Play right away, drawing back is optional (it used to wait for "Send").
       if (platform === 'android') show('next_android', true);
-    }).catch(function () { $('loading').querySelector('h1').textContent = t('offline'); });
+    }
+    // "Two halves": draw yours, see both, then on to the shared paper.
+    function guestHalf(half) {
+      return halvesReady().then(function (h) {
+        var w = h.words(lang), theme = h.themeOf(half.theme);
+        var seen = function (done) {
+          h.reveal({ box: $('halves'), lang: lang, theme: theme, a: done.a, b: done.b, names: [partner || w.them, w.you], next: function () { show('halves', false); toPaper(); window.scrollTo(0, 0); } });
+        };
+        show('halves', true);
+        if (half.done) return seen(half);
+        h.draw({
+          box: $('halves'), lang: lang, theme: theme, left: false, partner: partner, toast: toast, key: 'together_half_' + half.id,
+          title: (partner ? w.title.replace('{n}', partner) : w.title0),
+          send: function (strokes) {
+            return fn({ action: 'half', invite: invite, id: half.id, strokes: strokes }).then(function (res) {
+              if (!res.ok) throw new Error('half');
+              seen(res.half);
+            });
+          }
+        });
+      });
+    }
+  }
+
+  var halvesFile = null;
+  function halvesReady() {
+    halvesFile = halvesFile || script('/j/halves.js');
+    return halvesFile.then(function () { return window.togetherHalves.load().then(function () { return window.togetherHalves; }); })
+      .catch(function (e) { halvesFile = null; throw e; });
+  }
+  /** On the paper for good: a half that waits for this person, or a finished one not seen yet. */
+  var halfAsked = 0;
+  function halfCheck() {
+    if (!me || Date.now() - halfAsked < 60000) return;
+    halfAsked = Date.now();
+    var args = { p_code: me.code, p_device: me.device };
+    rpc('paper_halves_list', args, me.secret).then(function (list) {
+      var seen = function (x) { try { return localStorage.getItem('together_half_seen_' + x.id); } catch (e) { return null; } };
+      var half = (list || []).filter(function (x) { return x.theirs && !x.mine && !x.done; })[0] ||
+        (list || []).filter(function (x) { return x.done && !seen(x) && Date.now() - x.at < 7 * 864e5; })[0];
+      if (!half) { show('half_open', false); return; }
+      return halvesReady().then(function (h) {
+        var w = h.words(lang), theme = h.themeOf(half.theme);
+        $('half_open').textContent = (half.done ? w.see : w.card) + ' · ' + h.name(theme, lang);
+        $('half_open').onclick = function () { openHalf(h, half, theme); };
+        show('half_open', true);
+      });
+    }).catch(function () {});   // no server support yet: no button
+  }
+  function openHalf(h, half, theme) {
+    var w = h.words(lang), left = half.side === 'a', at = window.scrollY;
+    var back = function () { show('halves', false); show('paperbox', true); resize(); window.scrollTo(0, at); halfAsked = 0; halfCheck(); };
+    var seen = function () {
+      return rpc('paper_half_get', { p_code: me.code, p_device: me.device, p_id: half.id }, me.secret).then(function (res) {
+        if (!res) throw new Error('half');
+        store('together_half_seen_' + half.id, '1');
+        var them = me.partner || w.them;
+        h.reveal({ box: $('halves'), lang: lang, theme: theme, a: res.a, b: res.b, names: left ? [w.you, them] : [them, w.you], next: back });
+      });
+    };
+    var go = function () { show('paperbox', false); show('halves', true); };
+    if (half.done) { go(); seen().catch(function () { back(); toast(t('offline')); }); return; }
+    // The claim makes the other side of the sheet this person's.
+    rpc('paper_half_claim', { p_code: me.code, p_device: me.device, p_theme: half.theme }, me.secret).then(function (claimed) {
+      if (!claimed) throw new Error('claim');
+      half = claimed; left = claimed.side === 'a'; go();
+      h.draw({
+        box: $('halves'), lang: lang, theme: theme, left: left, partner: me.partner, toast: toast, key: 'together_half_' + claimed.id,
+        title: h.name(theme, lang),
+        send: function (strokes) {
+          return rpc('paper_half_submit', { p_code: me.code, p_device: me.device, p_id: claimed.id, p_strokes: strokes }, me.secret).then(function (res) {
+            if (!res) throw new Error('half');
+            tell(res.done ? 'halfdone' : 'half');
+            if (res.done) return seen();
+            back();
+          });
+        }
+      });
+    }).catch(function () { toast(t('offline')); });
   }
 
   $('undo').onclick = function () {
@@ -799,11 +889,11 @@
       });
     }).catch(function () {});
     // Every 4 s while something happens, every 12 s after a quiet minute, not at all while the diary is up.
-    resize(); sync();
+    resize(); sync(); halfCheck();
     var tick = 0;
     setInterval(function () { tick++; if (!document.hidden && $('diary').classList.contains('hidden') && (Date.now() - busyAt < 60000 || tick % 3 === 0)) sync(); }, 4000);
     setInterval(function () { if (!document.hidden) seen(true); }, 60000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); pushState(); } seen(!document.hidden); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); pushState(); halfCheck(); } seen(!document.hidden); });
     window.addEventListener('pagehide', function () { seen(false); });
   }
 
